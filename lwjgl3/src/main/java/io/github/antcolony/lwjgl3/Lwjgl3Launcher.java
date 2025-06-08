@@ -2,13 +2,19 @@ package io.github.antcolony.lwjgl3;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import io.github.antcolony.controller.GameController;
+import io.github.antcolony.model.Map;
 import io.github.antcolony.view.MapView;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {
     public static void main(String[] args) {
-        if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
-        createApplication();
+
+        GameController controller = new GameController(new Map(100, 100));
+        controller.startGame();
+
+        //if (StartupHelper.startNewJvmIfRequired()) return; // This handles macOS support and helps on Windows.
+        //createApplication();
     }
 
     private static Lwjgl3Application createApplication() {
