@@ -71,3 +71,7 @@ subprojects {
 }
 
 eclipse.project.name = 'AntColony' + '-parent'
+dependencies {
+
+
+}
