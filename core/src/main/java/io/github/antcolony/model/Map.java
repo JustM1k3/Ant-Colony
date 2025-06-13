@@ -2,13 +2,12 @@ package io.github.antcolony.model;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
     private final ArrayList<GameElement>[][] map;
-    private ArrayList<Ant> ants = new ArrayList<>();
+    private final ArrayList<Ant> ants = new ArrayList<>();
 
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize){
