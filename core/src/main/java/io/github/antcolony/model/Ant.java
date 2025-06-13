@@ -23,7 +23,7 @@ public class Ant extends GameElement{
         if(hasMoved){
            return false;
         }
-        Location destination = getLocation();
+        Location destination = new Location(getLocation());
         switch (direction){
             case UP:
                 destination.decrementY();

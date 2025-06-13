@@ -9,6 +9,11 @@ public class Location {
         this.yCoordinate = yCoordinate;
     }
 
+    public Location(Location location){
+        this.xCoordinate = location.xCoordinate;
+        this.yCoordinate = location.getyCoordinate();
+    }
+
     public int getxCoordinate() {
         return xCoordinate;
     }

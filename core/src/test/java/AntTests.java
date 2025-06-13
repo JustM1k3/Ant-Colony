@@ -10,8 +10,12 @@ public class AntTests {
 
     @Test
     void testMoveInDirection(){
-        //assertFalse(ant.moveInDirection(Direction.UP));
-        assertTrue(ant.moveInDirection(Direction.DOWN));
+        int yCoordinateBeforeMoving = ant.getLocation().getyCoordinate();
+        assertTrue(ant.moveInDirection(Direction.UP));
+        int yCoordinateAfterMoving = ant.getLocation().getyCoordinate();
+        assertEquals(yCoordinateBeforeMoving, yCoordinateAfterMoving);
+        assertFalse(ant.moveInDirection(Direction.DOWN));
+
 
     }
 
