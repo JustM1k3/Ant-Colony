@@ -3,8 +3,6 @@ package ModelTests;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import io.github.antcolony.model.*;
 import static org.junit.jupiter.api.Assertions.*;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -14,12 +12,17 @@ public class MapTests {
     Map map = new Map(10,10);
     Location outOfBoundsLocation = new Location(-1,-1);
     Location validLocation = new Location(5,5);
-    ArrayList<GameElement> gameElementList = new ArrayList<>();
+    Location antLocation = new Location(9,9);
+    ArrayList<GameElement> emptyGameElementList = new ArrayList<>();
 
-    @BeforeEach
-    void setupMap(){
 
-    }
+
+    /**
+     * test is dependent on temporary implementation of spawnGameElements, because
+     * it checks if there is an ant at the bottom right of the map
+     * it is implemented like this because the walking skeleton does not yet have a
+     * method for spawning gameElements after the map was initialized
+     * */
     @Test
     void testGetField(){
         /*
@@ -29,9 +32,9 @@ public class MapTests {
         assertThrows(MapOutOfBoundsException.class, () -> map.getField(outOfBoundsLocation));
 
         //test if getField returns correct ArrayLists of GameElements
-        assertEquals(map.getField(validLocation), gameElementList);
+        assertEquals(map.getField(validLocation), emptyGameElementList);
+        assertEquals(map.getField(antLocation), map.getAnts());
 
-        gameElementList.add(new Ant(validLocation, map, 1));
     }
 
 }

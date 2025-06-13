@@ -35,7 +35,9 @@ public class Map {
     }
 
     private void spawnGameElements(){
-        ants.add(new Ant(new Location(X_MAP_SIZE-1,Y_MAP_SIZE-1), this, 0));
+        Ant testAnt = new Ant(new Location(X_MAP_SIZE-1,Y_MAP_SIZE-1), this, 0);
+        map[X_MAP_SIZE-1][Y_MAP_SIZE-1].add(testAnt);
+        ants.add(testAnt);
     }
 
     public ArrayList<Ant> getAnts() {
