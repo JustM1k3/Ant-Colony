@@ -26,13 +26,13 @@ public class Ant extends GameElement{
         Location destination = new Location(getLocation());
         switch (direction){
             case UP:
-                destination.decrementY();
+                destination.incrementY();
                 if(validateMove(destination)){
                     setLocation(destination);
                 }
                 break;
             case DOWN:
-                destination.incrementY();
+                destination.decrementY();
                 if(validateMove(destination)){
                     setLocation(destination);
                 }

@@ -3,69 +3,112 @@ package io.github.antcolony.view;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Window;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapRenderer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
+import io.github.antcolony.model.Ant;
+import io.github.antcolony.model.GameElement;
+import io.github.antcolony.model.Map;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class MapView extends ApplicationAdapter {
-    private Stage stage;
-    private Skin skin;
+public class MapView{
 
-    @Override
-    public void create() {
-        stage = new Stage(new FitViewport(640, 480));
-        skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
+    OrthographicCamera camera;
+    private TiledMap map;
+    private TiledMapRenderer renderer;
 
-        Window window = new Window("Example screen", skin, "border");
-        window.defaults().pad(4f);
-        window.add("This is a simple Scene2D view.").row();
-        final TextButton button = new TextButton("Click me!", skin);
-        button.pad(8f);
-        button.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                button.setText("Clicked.");
+    private Texture grasstexture;
+    private Texture antTexture;
+    private Map gameMap;
+
+    private static int TILE_SIZE = 32;
+    private int WIDTH_IN_TILES;
+    private int HEIGHT_IN_TILES;
+
+    public MapView(Map gameMap){
+        super();
+        this.gameMap = gameMap;
+        WIDTH_IN_TILES = gameMap.getX_MAP_SIZE();
+        HEIGHT_IN_TILES = gameMap.getY_MAP_SIZE();
+    }
+
+    public void create(){
+
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, WIDTH_IN_TILES*32, HEIGHT_IN_TILES*32);
+
+        grasstexture = new Texture(Gdx.files.internal("ui/grass.png"));
+        TextureRegion grassRegion = new TextureRegion(grasstexture);
+        StaticTiledMapTile grasstile = new StaticTiledMapTile(grassRegion);
+
+        antTexture = new Texture(Gdx.files.internal("ui/ant.png"));
+        TextureRegion antRegion = new TextureRegion(antTexture);
+        StaticTiledMapTile antTile = new StaticTiledMapTile(antRegion);
+
+        int tileSize = 32;
+        int widthInTiles = gameMap.getX_MAP_SIZE();
+        int heightInTiles = gameMap.getY_MAP_SIZE();
+
+        map = new TiledMap();
+        TiledMapTileLayer backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
+        TiledMapTileLayer antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
+        for(int x = 0; x < widthInTiles; x++) {
+            for (int y = 0; y < heightInTiles; y++) {
+                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                cell.setTile(grasstile);
+                backgroundLayer.setCell(x, y, cell);
+
+                for(GameElement element: gameMap.getField(x,y)){
+                    if(element instanceof Ant){
+                        System.out.println("AMEISE");
+                        TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
+                        antCell.setTile(antTile);
+                        antLayer.setCell(x, y, antCell);
+                    }
+                }
             }
-        });
-        window.add(button);
-        window.pack();
-        // We round the window position to avoid awkward half-pixel artifacts.
-        // Casting using (int) would also work.
-        window.setPosition(MathUtils.roundPositive(stage.getWidth() / 2f - window.getWidth() / 2f),
-            MathUtils.roundPositive(stage.getHeight() / 2f - window.getHeight() / 2f));
-        window.addAction(Actions.sequence(Actions.alpha(0f), Actions.fadeIn(1f)));
-        stage.addActor(window);
+        }
 
-            Gdx.input.setInputProcessor(stage);
+        map.getLayers().add(backgroundLayer);
+        map.getLayers().add(antLayer);
+        renderer = new OrthogonalTiledMapRenderer(map);
     }
 
-    @Override
+    public void updateMap() {
+        // Entferne den alten Ameisenlayer (immer Layer 1)
+        map.getLayers().remove(1);
+
+        TiledMapTileLayer antLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        TextureRegion antRegion = new TextureRegion(antTexture);
+        StaticTiledMapTile antTile = new StaticTiledMapTile(antRegion);
+
+        for (int x = 0; x < WIDTH_IN_TILES; x++) {
+            for (int y = 0; y < HEIGHT_IN_TILES; y++) {
+                for (GameElement element : gameMap.getField(x, y)) {
+                    if (element instanceof Ant) {
+                        TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
+                        antCell.setTile(antTile);
+                        antLayer.setCell(x, y, antCell);
+                    }
+                }
+            }
+        }
+        map.getLayers().add(antLayer);
+    }
     public void render() {
-        ScreenUtils.clear(0f, 0f, 0f, 1f);
-        stage.act(Gdx.graphics.getDeltaTime());
-        stage.draw();
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        camera.update();
+        renderer.setView(camera);
+        renderer.render();
     }
 
-    @Override
-    public void resize(int width, int height) {
-        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
-        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if(width <= 0 || height <= 0) return;
-
-        stage.getViewport().update(width, height);
-    }
-
-    @Override
     public void dispose() {
-        stage.dispose();
-        skin.dispose();
+        grasstexture.dispose();
+        map.dispose();
     }
 }

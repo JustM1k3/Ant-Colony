@@ -13,16 +13,16 @@ public class AntTests {
     void testMoveInDirection(){
         //test move validation by comparing Y coordinate before and after an invalid move
         int yCoordinateBeforeMoving = ant.getLocation().getyCoordinate();
-        assertTrue(ant.moveInDirection(Direction.UP));
+        assertTrue(ant.moveInDirection(Direction.DOWN));
         int yCoordinateAfterMoving = ant.getLocation().getyCoordinate();
         assertEquals(yCoordinateBeforeMoving, yCoordinateAfterMoving);
 
         //test if ant can only move once a turn
-        assertFalse(ant.moveInDirection(Direction.DOWN));
+        assertFalse(ant.moveInDirection(Direction.UP));
         ant.resetHasMoved();
 
         //test if ant.resetHasMoved works
-        assertTrue(ant.moveInDirection(Direction.DOWN));
+        assertTrue(ant.moveInDirection(Direction.UP));
     }
 
 }

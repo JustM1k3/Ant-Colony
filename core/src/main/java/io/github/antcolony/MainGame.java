@@ -1,0 +1,20 @@
+package io.github.antcolony;
+
+import com.badlogic.gdx.Game;
+import io.github.antcolony.controller.GameController;
+import io.github.antcolony.controller.GameScreen;
+import io.github.antcolony.model.Map;
+import io.github.antcolony.view.MapView;
+
+public class MainGame extends Game {
+
+    @Override
+    public void create() {
+        Map model = new Map(20, 20);
+        GameController controller = new GameController(model);
+        MapView view = new MapView(model);
+        GameScreen screen = new GameScreen(controller, view);
+        setScreen(screen);
+        //controller.startGame(); // optional initiale Logik
+    }
+}

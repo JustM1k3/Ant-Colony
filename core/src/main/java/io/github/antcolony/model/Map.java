@@ -2,6 +2,7 @@ package io.github.antcolony.model;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class Map {
     private final int X_MAP_SIZE;
@@ -26,6 +27,14 @@ public class Map {
         return map[location.getxCoordinate()][location.getyCoordinate()];
     }
 
+    public ArrayList<GameElement> getField(int x, int y) throws MapOutOfBoundsException {
+        if(y < 0 || x < 0 ||
+            y >= Y_MAP_SIZE || x >= X_MAP_SIZE){
+            throw new MapOutOfBoundsException();
+        }
+        return map[x][y];
+    }
+
     private void initializeMap(){
         for(int i = 0; i < X_MAP_SIZE; i++){
             for(int j = 0; j < Y_MAP_SIZE; j++){
@@ -34,13 +43,37 @@ public class Map {
         }
     }
 
+    private void addField(GameElement element){
+        map[element.getLocation().getxCoordinate()][element.getLocation().getyCoordinate()].add(element);
+    }
+
     private void spawnGameElements(){
         Ant testAnt = new Ant(new Location(X_MAP_SIZE-1,Y_MAP_SIZE-1), this, 0);
         map[X_MAP_SIZE-1][Y_MAP_SIZE-1].add(testAnt);
         ants.add(testAnt);
     }
 
+    public void updateAnts(){
+        //Alle Ameisen aus der liste löschen
+        for(int i = 0; i < X_MAP_SIZE; i++){
+            Arrays.stream(map).forEach(x -> Arrays.stream(x).forEach(list -> {
+                list.removeIf(e -> e instanceof Ant);
+            }));
+        }
+
+        ants.forEach(this::addField);
+    }
+
     public ArrayList<Ant> getAnts() {
         return ants;
     }
+
+    public int getX_MAP_SIZE() {
+        return X_MAP_SIZE;
+    }
+
+    public int getY_MAP_SIZE() {
+        return Y_MAP_SIZE;
+    }
+
 }
