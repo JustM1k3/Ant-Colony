@@ -51,6 +51,7 @@ public class Map {
 
     private void spawnGameElements(){
         spawnFood();
+        spawnObstacle();
         spawnAnts();
     }
 
@@ -63,6 +64,11 @@ public class Map {
         Food food = new Food(new Location(X_MAP_SIZE/2,Y_MAP_SIZE/2), 1000);
         addElementToMap(food);
         foodList.add(food);
+    }
+
+    private void spawnObstacle(){
+        Obstacle obstacle = new Obstacle(new Location(X_MAP_SIZE/2+1,Y_MAP_SIZE/2+1));
+        addElementToMap(obstacle);
     }
 
     public void updateAnts(){
