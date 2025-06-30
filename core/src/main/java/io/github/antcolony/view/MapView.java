@@ -16,6 +16,8 @@ import io.github.antcolony.model.Ant;
 import io.github.antcolony.model.GameElement;
 import io.github.antcolony.model.Map;
 
+import java.util.Random;
+
 public class MapView{
 
     OrthographicCamera camera;
@@ -42,11 +44,11 @@ public class MapView{
         camera = new OrthographicCamera();
         camera.setToOrtho(false, WIDTH_IN_TILES*32, HEIGHT_IN_TILES*32);
 
-        grasstexture = new Texture(Gdx.files.internal("ui/grass.png"));
-        TextureRegion grassRegion = new TextureRegion(grasstexture);
-        StaticTiledMapTile grasstile = new StaticTiledMapTile(grassRegion);
+//        grasstexture = new Texture(Gdx.files.internal("ui/grass.png"));
+//        TextureRegion grassRegion = new TextureRegion(grasstexture);
+//        StaticTiledMapTile grasstile = new StaticTiledMapTile(grassRegion);
 
-        antTexture = new Texture(Gdx.files.internal("ui/ant.png"));
+        antTexture = new Texture(Gdx.files.internal("ui/Ant.png"));
         TextureRegion antRegion = new TextureRegion(antTexture);
         StaticTiledMapTile antTile = new StaticTiledMapTile(antRegion);
 
@@ -60,7 +62,7 @@ public class MapView{
         for(int x = 0; x < widthInTiles; x++) {
             for (int y = 0; y < heightInTiles; y++) {
                 TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-                cell.setTile(grasstile);
+                cell.setTile(randomizedGrass());
                 backgroundLayer.setCell(x, y, cell);
 
                 for(GameElement element: gameMap.getField(x,y)){
@@ -79,6 +81,29 @@ public class MapView{
         renderer = new OrthogonalTiledMapRenderer(map);
     }
 
+    private StaticTiledMapTile randomizedGrass(){
+
+        int randNum = new Random().nextInt(10);
+        TextureRegion grassRegion = null;
+        switch (randNum){
+            case 1:
+                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_1.png"));
+                break;
+            case 2:
+                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_2.png"));
+                break;
+            case 3:
+                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_3.png"));
+                break;
+            default:
+                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_0_Plain.png"));
+                break;
+        }
+        grassRegion = new TextureRegion(grasstexture);
+        return new StaticTiledMapTile(grassRegion);
+
+    }
+
     public void updateMap() {
         // Entferne den alten Ameisenlayer (immer Layer 1)
         map.getLayers().remove(1);
@@ -93,6 +118,20 @@ public class MapView{
                     if (element instanceof Ant) {
                         TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
                         antCell.setTile(antTile);
+                        switch (((Ant) element).getLastMove()){
+                            case UP:
+                                antCell.setRotation(0);
+                                break;
+                            case RIGHT:
+                                antCell.setRotation(3);
+                                break;
+                            case LEFT:
+                                antCell.setRotation(1);
+                                break;
+                            case DOWN:
+                                antCell.setRotation(2);
+                                break;
+                        }
                         antLayer.setCell(x, y, antCell);
                     }
                 }

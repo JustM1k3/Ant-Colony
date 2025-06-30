@@ -10,6 +10,7 @@ public class Ant extends GameElement{
     private int age = 0;
     private final Map map;
     private boolean hasMoved = false;
+    private Direction lastMove = Direction.UP;
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(ANT_VISUAL_PRIORITY, spawnLocation, IS_ANT_STACKABLE);
         this.map = map;
@@ -23,37 +24,35 @@ public class Ant extends GameElement{
         if(hasMoved){
            return false;
         }
+
         Location destination = new Location(getLocation());
         switch (direction){
             case UP:
                 destination.incrementY();
-                if(validateMove(destination)){
-                    setLocation(destination);
-                }
                 break;
             case DOWN:
                 destination.decrementY();
-                if(validateMove(destination)){
-                    setLocation(destination);
-                }
                 break;
             case LEFT:
                 destination.decrementX();
-                if(validateMove(destination)){
-                    setLocation(destination);
-                }
                 break;
             case RIGHT:
                 destination.incrementX();
-                if(validateMove(destination)){
-                    setLocation(destination);
-                }
                 break;
             default:
                 return false;
         }
-        hasMoved = true;
-        return true;
+
+        if(validateMove(destination)){
+            hasMoved = true;
+            lastMove = direction;
+            setLocation(destination);
+            return true;
+        }else{
+            return false;
+        }
+
+
     }
 
     private boolean validateMove(Location location){
@@ -84,5 +83,9 @@ public class Ant extends GameElement{
 
     public void resetHasMoved(){
         hasMoved = false;
+    }
+
+    public Direction getLastMove() {
+        return lastMove;
     }
 }
