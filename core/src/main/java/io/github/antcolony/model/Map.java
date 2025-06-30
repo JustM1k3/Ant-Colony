@@ -3,12 +3,14 @@ import io.github.antcolony.exceptions.MapOutOfBoundsException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> ants = new ArrayList<>();
+    private final ArrayList<Food> foodList = new ArrayList<>();
 
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize){
@@ -43,14 +45,24 @@ public class Map {
         }
     }
 
-    private void addField(GameElement element){
+    private void addElementToMap(GameElement element){
         map[element.getLocation().getxCoordinate()][element.getLocation().getyCoordinate()].add(element);
     }
 
     private void spawnGameElements(){
+        spawnFood();
+        spawnAnts();
+    }
+
+    private void spawnAnts(){
         Ant testAnt = new Ant(new Location(X_MAP_SIZE-1,Y_MAP_SIZE-1), this, 0);
-        map[X_MAP_SIZE-1][Y_MAP_SIZE-1].add(testAnt);
+        addElementToMap(testAnt);
         ants.add(testAnt);
+    }
+    private void spawnFood(){
+        Food food = new Food(new Location(X_MAP_SIZE/2,Y_MAP_SIZE/2), 1000);
+        addElementToMap(food);
+        foodList.add(food);
     }
 
     public void updateAnts(){
@@ -61,13 +73,23 @@ public class Map {
             }));
         }
 
-        ants.forEach(this::addField);
+        ants.forEach(this::addElementToMap);
+    }
+
+    public void updateFood(){
+        Iterator<Food> iterator = foodList.iterator();
+        while(iterator.hasNext()){
+            Food food = iterator.next();
+            if(food.updateFood()){
+                getField(food.getLocation()).remove(food);
+                iterator.remove();
+            }
+        }
     }
 
     public ArrayList<Ant> getAnts() {
         return ants;
     }
-
     public int getX_MAP_SIZE() {
         return X_MAP_SIZE;
     }

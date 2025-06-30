@@ -20,21 +20,10 @@ public class GameController {
         colonyOne = new SoftwareAgent1(map.getAnts());
     }
 
-//    public void startGame(){
-//        gameLoop();
-//    }
-//    private void gameLoop(){
-//        while(!gameOver){
-//            colonyOne.executeBehaviour();
-//            currentRound++;
-//            checkGameState();
-//            cleanupTask();
-//        }
-//    }
-
     public void executeNextRound(){
         colonyOne.executeBehaviour();
         map.updateAnts();
+        map.updateFood();
         currentRound++;
         checkGameState();
         cleanupTask();

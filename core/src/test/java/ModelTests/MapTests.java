@@ -11,7 +11,7 @@ public class MapTests {
 
     Map map = new Map(10,10);
     Location outOfBoundsLocation = new Location(-1,-1);
-    Location validLocation = new Location(5,5);
+    Location validLocation = new Location(4,5);
     Location antLocation = new Location(9,9);
     ArrayList<GameElement> emptyGameElementList = new ArrayList<>();
 

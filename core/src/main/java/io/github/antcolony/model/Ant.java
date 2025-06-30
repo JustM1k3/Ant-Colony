@@ -6,11 +6,13 @@ import java.util.ArrayList;
 public class Ant extends GameElement{
     private static final int ANT_VISUAL_PRIORITY = 10;
     private static final boolean IS_ANT_STACKABLE = true;
+    private static final int MAX_CARRY_CAPACITY = 20;
     private final int colonyID;
     private int age = 0;
     private final Map map;
     private boolean hasMoved = false;
     private Direction lastMove = Direction.UP;
+
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(ANT_VISUAL_PRIORITY, spawnLocation, IS_ANT_STACKABLE);
         this.map = map;

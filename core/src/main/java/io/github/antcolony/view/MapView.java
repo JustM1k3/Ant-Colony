@@ -13,6 +13,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import io.github.antcolony.model.Ant;
+import io.github.antcolony.model.Food;
 import io.github.antcolony.model.GameElement;
 import io.github.antcolony.model.Map;
 
@@ -26,6 +27,7 @@ public class MapView{
 
     private Texture grasstexture;
     private Texture antTexture;
+    private Texture foodTexture;
     private Map gameMap;
 
     private static int TILE_SIZE = 32;
@@ -52,13 +54,19 @@ public class MapView{
         TextureRegion antRegion = new TextureRegion(antTexture);
         StaticTiledMapTile antTile = new StaticTiledMapTile(antRegion);
 
+        foodTexture = new Texture(Gdx.files.internal("ui/foodkaputt.png"));
+        TextureRegion foodRegion = new TextureRegion(foodTexture);
+        StaticTiledMapTile foodTile = new StaticTiledMapTile(foodRegion);
+
         int tileSize = 32;
         int widthInTiles = gameMap.getX_MAP_SIZE();
         int heightInTiles = gameMap.getY_MAP_SIZE();
 
         map = new TiledMap();
         TiledMapTileLayer backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
+        TiledMapTileLayer foodLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
         TiledMapTileLayer antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
+
         for(int x = 0; x < widthInTiles; x++) {
             for (int y = 0; y < heightInTiles; y++) {
                 TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
@@ -67,16 +75,21 @@ public class MapView{
 
                 for(GameElement element: gameMap.getField(x,y)){
                     if(element instanceof Ant){
-                        System.out.println("AMEISE");
                         TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
                         antCell.setTile(antTile);
                         antLayer.setCell(x, y, antCell);
+                    }
+                    if(element instanceof Food){
+                        TiledMapTileLayer.Cell foodCell = new TiledMapTileLayer.Cell();
+                        foodCell.setTile(foodTile);
+                        foodLayer.setCell(x, y, foodCell);
                     }
                 }
             }
         }
 
         map.getLayers().add(backgroundLayer);
+        map.getLayers().add(foodLayer);
         map.getLayers().add(antLayer);
         renderer = new OrthogonalTiledMapRenderer(map);
     }
@@ -105,12 +118,25 @@ public class MapView{
     }
 
     public void updateMap() {
-        // Entferne den alten Ameisenlayer (immer Layer 1)
-        map.getLayers().remove(1);
+        // Entferne den alten Ameisenlayer (immer Layer 2)
+        if (map.getLayers().getCount() > 2) {
+            map.getLayers().remove(2);
+        }
+        if (map.getLayers().getCount() > 1) {
+            map.getLayers().remove(1);
+
+        }
+
+
+        boolean hasFood = false;
 
         TiledMapTileLayer antLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
         TextureRegion antRegion = new TextureRegion(antTexture);
         StaticTiledMapTile antTile = new StaticTiledMapTile(antRegion);
+
+        TiledMapTileLayer foodLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        TextureRegion foodRegion = new TextureRegion(foodTexture);
+        StaticTiledMapTile foodTile = new StaticTiledMapTile(foodRegion);
 
         for (int x = 0; x < WIDTH_IN_TILES; x++) {
             for (int y = 0; y < HEIGHT_IN_TILES; y++) {
@@ -134,10 +160,20 @@ public class MapView{
                         }
                         antLayer.setCell(x, y, antCell);
                     }
+                    if(element instanceof Food){
+                        hasFood = true;
+                        TiledMapTileLayer.Cell foodCell = new TiledMapTileLayer.Cell();
+                        foodCell.setTile(foodTile);
+                        foodLayer.setCell(x, y, foodCell);
+                    }
                 }
             }
         }
+        if(hasFood){
+            map.getLayers().add(foodLayer);
+        }
         map.getLayers().add(antLayer);
+
     }
     public void render() {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
