@@ -9,7 +9,7 @@ public class GameScreen implements Screen {
     private final MapView view;
 
     private float timeSinceLastUpdate = 0;
-    private static final float UPDATE_INTERVAL = 1f;
+    private static final float UPDATE_INTERVAL = 0.1f;
 
     public GameScreen(GameController controller, MapView view) {
         this.controller = controller;

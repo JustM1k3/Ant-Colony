@@ -46,4 +46,8 @@ public class Location {
     protected void setYCoordinate(int yCoordinate) {
         this.yCoordinate = yCoordinate;
     }
+
+    public String toString(){
+        return "(" + xCoordinate + ") | (" + yCoordinate + ")";
+    }
 }

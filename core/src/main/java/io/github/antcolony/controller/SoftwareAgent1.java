@@ -2,6 +2,7 @@ package io.github.antcolony.controller;
 
 import io.github.antcolony.model.Ant;
 import io.github.antcolony.model.Direction;
+import io.github.antcolony.model.GameElement;
 
 import java.util.Arrays;
 import java.util.List;
@@ -21,14 +22,19 @@ public class SoftwareAgent1 extends Hivemind{
         ants.forEach(ant -> {
             // Wähle zufällige Richtung
             Direction randomDirection = directions.get(random.nextInt(directions.size()));
-            ant.getSurroundings(); //TODO fixen dass man getSur() auch nach move aufrufen kann loc der ameise wird aktualisiert, das map array jedoch noch nicht => führt dazu dass ameise nicht in der mitte der surroundings ist
+            //ant.getSurroundings(); //TODO fixen dass man getSur() auch nach move aufrufen kann loc der ameise wird aktualisiert, das map array jedoch noch nicht => führt dazu dass ameise nicht in der mitte der surroundings ist
             // Bewegung in zufälliger Richtung
-            ant.moveInDirection(Direction.DOWN);
+            ant.moveInDirection(randomDirection);
 
+            /*List<GameElement>[][] surroundings = ant.getSurroundings();
+            if(!surroundings[0][1].isEmpty()){
+                if(!surroundings[0][1].get(0).isStackable()){
+                    ant.moveInDirection(Direction.RIGHT);
+                }
+            }*/
 
-            //System.out.println(ant.toString());
-            System.out.println("===================================");
-
+            //ant.moveInDirection(Direction.DOWN);
+            //System.out.println("============ " + ant.getLocation()+ " ============");
             // Debug-Ausgabe
             //System.out.println("Ameise bewegt sich nach " + randomDirection);
             //System.out.println("Location: x:" + ant.getLocation().getXCoordinate() +

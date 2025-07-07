@@ -4,6 +4,7 @@ import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.Random;
 
 public class Map {
     private final int X_MAP_SIZE;
@@ -56,9 +57,11 @@ public class Map {
     }
 
     private void spawnAnts(){
-        Ant testAnt = new Ant(new Location(X_MAP_SIZE-1,Y_MAP_SIZE-1), this, 0);
-        addElementToMap(testAnt);
-        ants.add(testAnt);
+        for(int i = 0; i < 500; i++) {
+            Ant ant = new Ant(new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE)), this, 0);
+            addElementToMap(ant);
+            ants.add(ant);
+        }
     }
     private void spawnFood(){
         Food food = new Food(new Location(X_MAP_SIZE/2,Y_MAP_SIZE/2), 1000);
@@ -67,10 +70,11 @@ public class Map {
     }
 
     private void spawnObstacle(){
-        Obstacle obstacle = new Obstacle(new Location(X_MAP_SIZE/2+1,Y_MAP_SIZE/2+1));
-        Obstacle obstacle2 = new Obstacle(new Location(18,18));
-        addElementToMap(obstacle);
-        addElementToMap(obstacle2);
+        int mapSize = X_MAP_SIZE * Y_MAP_SIZE;
+        for(int i = 0; i < new Random().nextInt(mapSize/50, mapSize/40); i++) {
+            Obstacle obstacle = new Obstacle(new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE)));
+            addElementToMap(obstacle);
+        }
     }
 
     public void updateAnts(){
