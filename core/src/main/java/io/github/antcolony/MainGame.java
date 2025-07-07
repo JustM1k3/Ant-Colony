@@ -10,7 +10,7 @@ public class MainGame extends Game {
 
     @Override
     public void create() {
-        Map model = new Map(20, 20);
+        Map model = new Map(100, 100);
         GameController controller = new GameController(model);
         MapView view = new MapView(model);
         GameScreen screen = new GameScreen(controller, view);

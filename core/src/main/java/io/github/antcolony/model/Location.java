@@ -9,32 +9,41 @@ public class Location {
         this.yCoordinate = yCoordinate;
     }
 
+
+
     public Location(Location location){
         this.xCoordinate = location.xCoordinate;
-        this.yCoordinate = location.getyCoordinate();
+        this.yCoordinate = location.getYCoordinate();
     }
 
-    public int getxCoordinate() {
+    public int getXCoordinate() {
         return xCoordinate;
     }
 
-    public int getyCoordinate() {
+    public int getYCoordinate() {
         return yCoordinate;
     }
 
-    public void incrementX() {
+    protected void incrementX() {
         this.xCoordinate++;
     }
 
-    public void decrementX() {
+    protected void decrementX() {
         xCoordinate--;
     }
 
-    public void incrementY() {
+    protected void incrementY() {
         yCoordinate++;
     }
 
-    public void decrementY() {
+    protected void decrementY() {
         yCoordinate--;
+    }
+    protected void setXCoordinate(int xCoordinate) {
+        this.xCoordinate = xCoordinate;
+    }
+
+    protected void setYCoordinate(int yCoordinate) {
+        this.yCoordinate = yCoordinate;
     }
 }

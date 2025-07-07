@@ -12,9 +12,9 @@ public class AntTests {
     @Test
     void testMoveInDirection(){
         //test move validation by comparing Y coordinate before and after an invalid move
-        int yCoordinateBeforeMoving = ant.getLocation().getyCoordinate();
+        int yCoordinateBeforeMoving = ant.getLocation().getYCoordinate();
         assertFalse(ant.moveInDirection(Direction.DOWN));
-        int yCoordinateAfterMoving = ant.getLocation().getyCoordinate();
+        int yCoordinateAfterMoving = ant.getLocation().getYCoordinate();
         assertEquals(yCoordinateBeforeMoving, yCoordinateAfterMoving);
 
         //test if ant can move after invalid move

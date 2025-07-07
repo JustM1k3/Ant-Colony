@@ -18,18 +18,22 @@ public class SoftwareAgent1 extends Hivemind{
     public void antBehaviour() {
         Random random = new Random();
         List<Direction> directions = Arrays.asList(Direction.values());
-
         ants.forEach(ant -> {
             // Wähle zufällige Richtung
             Direction randomDirection = directions.get(random.nextInt(directions.size()));
-
+            ant.getSurroundings(); //TODO fixen dass man getSur() auch nach move aufrufen kann loc der ameise wird aktualisiert, das map array jedoch noch nicht => führt dazu dass ameise nicht in der mitte der surroundings ist
             // Bewegung in zufälliger Richtung
-            ant.moveInDirection(randomDirection);
+            ant.moveInDirection(Direction.DOWN);
+
+
+            //System.out.println(ant.toString());
+            System.out.println("===================================");
 
             // Debug-Ausgabe
-            System.out.println("Ameise bewegt sich nach " + randomDirection);
-            System.out.println("Location: x:" + ant.getLocation().getxCoordinate() +
-                " y:" + ant.getLocation().getyCoordinate());
+            //System.out.println("Ameise bewegt sich nach " + randomDirection);
+            //System.out.println("Location: x:" + ant.getLocation().getXCoordinate() +
+            //    " y:" + ant.getLocation().getYCoordinate());
+
         });
     }
 

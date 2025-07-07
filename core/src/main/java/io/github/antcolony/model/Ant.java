@@ -2,11 +2,14 @@ package io.github.antcolony.model;
 
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 public class Ant extends GameElement{
     private static final int ANT_VISUAL_PRIORITY = 10;
     private static final boolean IS_ANT_STACKABLE = true;
     private static final int MAX_CARRY_CAPACITY = 20;
+    private static final int ANT_VIEW_DISTANCE = 1;
     private final int colonyID;
     private int age = 0;
     private final Map map;
@@ -70,6 +73,33 @@ public class Ant extends GameElement{
         }
         return true;
     }
+    /**
+    * @return 2-dimensional Array of the ant's field of view
+    * */
+    @SuppressWarnings("unchecked")
+    public List<GameElement>[][] getSurroundings(){
+        List<GameElement>[][] surroundings = new ArrayList[1+2*ANT_VIEW_DISTANCE][1+2*ANT_VIEW_DISTANCE];
+        Location center = getLocation();
+
+
+        for(int i = 0; i <= ANT_VIEW_DISTANCE*2; i++){
+            for(int j = 0; j <= ANT_VIEW_DISTANCE*2; j++){
+                int x = center.getXCoordinate() - ANT_VIEW_DISTANCE + i;
+                int y = center.getYCoordinate() - ANT_VIEW_DISTANCE + j;
+                try{
+                    surroundings[i][j] = map.getField(x, y);
+                }catch(MapOutOfBoundsException e) {
+                    surroundings[i][j] = new ArrayList<>();
+                }
+            }
+        }
+
+        System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
+        System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
+        System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
+        return surroundings;
+    }
+
 
     public int getAge() {
         return age;

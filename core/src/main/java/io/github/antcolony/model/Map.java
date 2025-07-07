@@ -22,11 +22,11 @@ public class Map {
     }
 
     public ArrayList<GameElement> getField(Location location) throws MapOutOfBoundsException {
-        if(location.getyCoordinate() < 0 || location.getxCoordinate() < 0 ||
-            location.getyCoordinate() >= Y_MAP_SIZE || location.getxCoordinate() >= X_MAP_SIZE){
+        if(location.getYCoordinate() < 0 || location.getXCoordinate() < 0 ||
+            location.getYCoordinate() >= Y_MAP_SIZE || location.getXCoordinate() >= X_MAP_SIZE){
             throw new MapOutOfBoundsException();
         }
-        return map[location.getxCoordinate()][location.getyCoordinate()];
+        return map[location.getXCoordinate()][location.getYCoordinate()];
     }
 
     public ArrayList<GameElement> getField(int x, int y) throws MapOutOfBoundsException {
@@ -46,7 +46,7 @@ public class Map {
     }
 
     private void addElementToMap(GameElement element){
-        map[element.getLocation().getxCoordinate()][element.getLocation().getyCoordinate()].add(element);
+        map[element.getLocation().getXCoordinate()][element.getLocation().getYCoordinate()].add(element);
     }
 
     private void spawnGameElements(){
@@ -68,7 +68,9 @@ public class Map {
 
     private void spawnObstacle(){
         Obstacle obstacle = new Obstacle(new Location(X_MAP_SIZE/2+1,Y_MAP_SIZE/2+1));
+        Obstacle obstacle2 = new Obstacle(new Location(18,18));
         addElementToMap(obstacle);
+        addElementToMap(obstacle2);
     }
 
     public void updateAnts(){
@@ -80,6 +82,10 @@ public class Map {
         }
 
         ants.forEach(this::addElementToMap);
+    }
+
+    public void cleanupTask(){
+        getAnts().forEach(Ant::resetHasMoved);
     }
 
     public void updateFood(){

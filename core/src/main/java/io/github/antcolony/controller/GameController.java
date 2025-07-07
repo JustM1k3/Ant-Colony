@@ -1,13 +1,12 @@
 package io.github.antcolony.controller;
 
-import io.github.antcolony.model.Ant;
 import io.github.antcolony.model.Map;
 import io.github.antcolony.view.MapView;
 
 import java.util.ArrayList;
 
 public class GameController {
-    private static final int MAX_ROUND_COUNT = 2000;
+    private static final int MAX_ROUND_COUNT = 3;
     private Map map;
     //private MapView mapView;
     private boolean gameOver = false;
@@ -26,12 +25,7 @@ public class GameController {
         map.updateFood();
         currentRound++;
         checkGameState();
-        cleanupTask();
-    }
-
-    private void cleanupTask(){
-        ArrayList<Ant> ants = map.getAnts();
-        ants.forEach(Ant::resetHasMoved);
+        map.cleanupTask();
     }
 
     private void checkGameState(){
