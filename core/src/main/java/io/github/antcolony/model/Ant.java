@@ -1,5 +1,6 @@
 package io.github.antcolony.model;
 
+import io.github.antcolony.exceptions.InvalidDirectionException;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import java.util.ArrayList;
 import java.util.List;
@@ -98,6 +99,22 @@ public class Ant extends GameElement{
         System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
         System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
         return surroundings;
+    }
+    public List<GameElement> getSurroundings(Direction direction) throws InvalidDirectionException{
+        List<GameElement>[][] surroundings = getSurroundings();
+
+        switch (direction){
+            case TOP_LEFT: return surroundings[0][2];
+            case UP: return surroundings[1][2];
+            case TOP_RIGHT: return surroundings[2][2];
+            case LEFT: return surroundings[0][1];
+            case CENTER: return surroundings[1][1];
+            case RIGHT: return surroundings[2][1];
+            case BOTTOM_LEFT: return surroundings[0][0];
+            case DOWN: return surroundings[1][0];
+            case BOTTOM_RIGHT: return surroundings[2][0];
+            default: throw new InvalidDirectionException();
+        }
     }
 
 

@@ -58,7 +58,11 @@ public class Map {
 
     private void spawnAnts(){
         for(int i = 0; i < 500; i++) {
-            Ant ant = new Ant(new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE)), this, 0);
+            Location spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
+            while(!getField(spawnLocation).isEmpty()){
+                spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
+            }
+            Ant ant = new Ant(spawnLocation, this, 0);
             addElementToMap(ant);
             ants.add(ant);
         }
@@ -72,7 +76,11 @@ public class Map {
     private void spawnObstacle(){
         int mapSize = X_MAP_SIZE * Y_MAP_SIZE;
         for(int i = 0; i < new Random().nextInt(mapSize/50, mapSize/40); i++) {
-            Obstacle obstacle = new Obstacle(new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE)));
+            Location spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
+            while(!getField(spawnLocation).isEmpty()){
+                spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
+            }
+            Obstacle obstacle = new Obstacle(spawnLocation);
             addElementToMap(obstacle);
         }
     }
