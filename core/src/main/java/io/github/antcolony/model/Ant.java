@@ -2,6 +2,8 @@ package io.github.antcolony.model;
 
 import io.github.antcolony.exceptions.InvalidDirectionException;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
+import io.github.antcolony.exceptions.TraceAlreadyExistsException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -117,6 +119,42 @@ public class Ant extends GameElement{
         }
     }
 
+    public void createNewPheromoneTrace(int traceId){
+        if(map.getPheromoneTraces().containsKey(traceId)){
+            throw new TraceAlreadyExistsException();
+        }
+        map.getPheromoneTraces().put(traceId, new PheromoneTrace(traceId));
+    }
+
+    public void addPheromoneToTrace(int traceId){
+        Pheromone pheromone = new Pheromone(this.getLocation(), traceId);
+        map.getPheromoneTraces().get(traceId).addPheromoneToTrace(pheromone);
+    }
+
+
+    @SuppressWarnings("unchecked")
+    public List<Pheromone>[][] getSurroundingPheromones(){
+        List<Pheromone>[][] surroundings = new ArrayList[1+2*ANT_VIEW_DISTANCE][1+2*ANT_VIEW_DISTANCE];
+        Location center = getLocation();
+
+
+        for(int i = 0; i <= ANT_VIEW_DISTANCE*2; i++){
+            for(int j = 0; j <= ANT_VIEW_DISTANCE*2; j++){
+                int x = center.getXCoordinate() - ANT_VIEW_DISTANCE + i;
+                int y = center.getYCoordinate() - ANT_VIEW_DISTANCE + j;
+                try{
+                    surroundings[i][j] = map.getPheromones(x, y);
+                }catch(MapOutOfBoundsException e) {
+                    surroundings[i][j] = new ArrayList<>();
+                }
+            }
+        }
+
+        System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
+        System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
+        System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
+        return surroundings;
+    }
 
     public int getAge() {
         return age;

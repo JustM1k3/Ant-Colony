@@ -1,10 +1,7 @@
 package io.github.antcolony.model;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.Random;
+import java.util.*;
 
 public class Map {
     private final int X_MAP_SIZE;
@@ -12,6 +9,7 @@ public class Map {
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> ants = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
+    private final java.util.Map<Integer, PheromoneTrace> pheromoneTraces = new HashMap<>();
 
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize){
@@ -36,6 +34,16 @@ public class Map {
             throw new MapOutOfBoundsException();
         }
         return map[x][y];
+    }
+
+    public List<Pheromone> getPheromones(int x, int y) throws MapOutOfBoundsException {
+        ArrayList<Pheromone> pheromones = new ArrayList<>();
+        if(y < 0 || x < 0 ||
+            y >= Y_MAP_SIZE || x >= X_MAP_SIZE){
+            throw new MapOutOfBoundsException();
+        }
+        map[x][y].stream().filter(gameElement -> gameElement instanceof Pheromone).forEach(pheromone -> pheromones.add((Pheromone) pheromone));
+        return pheromones;
     }
 
     private void initializeMap(){
@@ -120,6 +128,10 @@ public class Map {
 
     public int getY_MAP_SIZE() {
         return Y_MAP_SIZE;
+    }
+
+    public java.util.Map<Integer, PheromoneTrace> getPheromoneTraces(){
+        return pheromoneTraces;
     }
 
 }
