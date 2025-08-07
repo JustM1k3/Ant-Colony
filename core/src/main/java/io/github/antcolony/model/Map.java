@@ -10,7 +10,7 @@ public class Map {
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> ants = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
-    private final java.util.Map<Integer, PheromoneTrace> pheromoneTraces = new HashMap<>();
+    private final java.util.Map<Integer, Pheromone> pheromones = new HashMap<>();
 
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize){
@@ -48,11 +48,15 @@ public class Map {
     }
 
     private void initializeMap(){
-        for(int i = 0; i < X_MAP_SIZE; i++){
-            for(int j = 0; j < Y_MAP_SIZE; j++){
+        for(int i = 0; i <= X_MAP_SIZE + 1; i++){
+            for(int j = 0; j <= Y_MAP_SIZE + 1; j++){
                 map[i][j] = new ArrayList<GameElement>();
+                if(i == 0 || j == 0 || i == X_MAP_SIZE + 1 || j == Y_MAP_SIZE + 1){
+                    map[i][j].add(new Border(new Location(i,j)));
+                }
             }
         }
+
     }
 
     private void addElementToMap(GameElement element){
@@ -120,6 +124,10 @@ public class Map {
         }
     }
 
+    public void updatePheromones(){
+        pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
+    }
+
     public ArrayList<Ant> getAnts() {
         return ants;
     }
@@ -131,8 +139,8 @@ public class Map {
         return Y_MAP_SIZE;
     }
 
-    public java.util.Map<Integer, PheromoneTrace> getPheromoneTraces(){
-        return pheromoneTraces;
+    public java.util.Map<Integer, Pheromone> getPheromoneTraces(){
+        return pheromones;
     }
 
 }

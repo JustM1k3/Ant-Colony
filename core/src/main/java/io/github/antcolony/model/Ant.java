@@ -3,6 +3,7 @@ package io.github.antcolony.model;
 import io.github.antcolony.exceptions.InvalidDirectionException;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import io.github.antcolony.exceptions.TraceAlreadyExistsException;
+import io.github.antcolony.exceptions.TraceDoesNotExistException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,12 +125,15 @@ public class Ant extends GameElement{
         if(map.getPheromoneTraces().containsKey(traceId)){
             throw new TraceAlreadyExistsException();
         }
-        map.getPheromoneTraces().put(traceId, new PheromoneTrace(traceId));
+        map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId));
     }
 
-    public void addPheromoneToTrace(int traceId){
+    public void addPheromone(int traceId) throws TraceDoesNotExistException{
+        if(!map.getPheromoneTraces().containsKey(traceId)){
+            throw new TraceDoesNotExistException();
+        }
         Pheromone pheromone = new Pheromone(this.getLocation(), traceId);
-        map.getPheromoneTraces().get(traceId).addPheromoneToTrace(pheromone);
+        map.getPheromoneTraces().put(traceId, pheromone);
         map.getField(this.getLocation()).add(pheromone);
     }
 
