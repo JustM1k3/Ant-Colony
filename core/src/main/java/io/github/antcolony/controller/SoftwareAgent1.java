@@ -31,7 +31,7 @@ public class SoftwareAgent1 extends Hivemind{
             }catch (Exception e){
 
             }
-            ant.addPheromone(11);
+            ant.addPheromone(12);
             List<GameElement>[][] surroundings = ant.getSurroundings();
             if(!ant.getSurroundings(Direction.DOWN).isEmpty()){
                 if(!ant.getSurroundings(Direction.DOWN).get(0).isStackable()){

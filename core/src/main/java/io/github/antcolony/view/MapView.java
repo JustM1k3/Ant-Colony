@@ -14,6 +14,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import com.badlogic.gdx.utils.Null;
 import io.github.antcolony.model.Ant;
+import io.github.antcolony.model.Border;
 import io.github.antcolony.model.Food;
 import io.github.antcolony.model.GameElement;
 import io.github.antcolony.model.Map;
@@ -31,6 +32,7 @@ public class MapView{
     private final Texture antTexture = new Texture(Gdx.files.internal("ui/Ant.png"));;
     private final Texture foodTexture = new Texture(Gdx.files.internal("ui/foodkaputt.png"));
     private final Texture obstacleTexture = new Texture(Gdx.files.internal("ui/rock_1.png"));
+    private final Texture borderTexture = new Texture(Gdx.files.internal("ui/Border.png"));
     private final Map gameMap;
 
     TiledMapTileLayer foodLayer;
@@ -44,6 +46,8 @@ public class MapView{
 
     TextureRegion obstacleRegion = new TextureRegion(obstacleTexture);
     StaticTiledMapTile obstacleTile = new StaticTiledMapTile(obstacleRegion);
+    TextureRegion borderRegion = new TextureRegion(borderTexture);
+    StaticTiledMapTile borderTile = new StaticTiledMapTile(borderRegion);
 
     private static final int TILE_SIZE = 32;
     private final int WIDTH_IN_TILES;
@@ -62,15 +66,14 @@ public class MapView{
         camera.setToOrtho(false, WIDTH_IN_TILES*TILE_SIZE, HEIGHT_IN_TILES*TILE_SIZE);
 
 
-        int tileSize = 32;
         int widthInTiles = gameMap.getX_MAP_SIZE();
         int heightInTiles = gameMap.getY_MAP_SIZE();
 
         map = new TiledMap();
-        TiledMapTileLayer backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
-        foodLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
-        antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
-        obstacleLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, tileSize, tileSize);
+        TiledMapTileLayer backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
+        foodLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
+        antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
+        obstacleLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
 
         for(int x = 0; x < widthInTiles; x++) {
             for (int y = 0; y < heightInTiles; y++) {
@@ -93,6 +96,11 @@ public class MapView{
                         TiledMapTileLayer.Cell obstacleCell = new TiledMapTileLayer.Cell();
                         obstacleCell.setTile(obstacleTile);
                         obstacleLayer.setCell(x, y, obstacleCell);
+                    }
+                    if(element instanceof Border){
+                        TiledMapTileLayer.Cell borderCell = new TiledMapTileLayer.Cell();
+                        borderCell.setTile(borderTile);
+                        obstacleLayer.setCell(x, y, borderCell);
                     }
                 }
             }

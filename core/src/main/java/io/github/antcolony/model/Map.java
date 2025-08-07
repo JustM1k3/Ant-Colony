@@ -48,10 +48,10 @@ public class Map {
     }
 
     private void initializeMap(){
-        for(int i = 0; i <= X_MAP_SIZE + 1; i++){
-            for(int j = 0; j <= Y_MAP_SIZE + 1; j++){
+        for(int i = 0; i < X_MAP_SIZE; i++){
+            for(int j = 0; j < Y_MAP_SIZE; j++){
                 map[i][j] = new ArrayList<GameElement>();
-                if(i == 0 || j == 0 || i == X_MAP_SIZE + 1 || j == Y_MAP_SIZE + 1){
+                if(i == 0 || j == 0 || i == X_MAP_SIZE - 1|| j == Y_MAP_SIZE - 1){
                     map[i][j].add(new Border(new Location(i,j)));
                 }
             }
