@@ -26,6 +26,12 @@ public class SoftwareAgent1 extends Hivemind{
             // Bewegung in zufälliger Richtung
             //ant.moveInDirection(randomDirection);
 
+            try{
+                ant.createNewPheromoneTrace(12);
+            }catch (Exception e){
+
+            }
+            ant.addPheromoneToTrace(12);
             List<GameElement>[][] surroundings = ant.getSurroundings();
             if(!ant.getSurroundings(Direction.DOWN).isEmpty()){
                 if(!ant.getSurroundings(Direction.DOWN).get(0).isStackable()){

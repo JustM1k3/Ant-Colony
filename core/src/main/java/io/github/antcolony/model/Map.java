@@ -6,6 +6,7 @@ import java.util.*;
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
+    private final int ANT_AMOUNT = 1;
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> ants = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
@@ -65,7 +66,7 @@ public class Map {
     }
 
     private void spawnAnts(){
-        for(int i = 0; i < 500; i++) {
+        for(int i = 0; i < ANT_AMOUNT; i++) {
             Location spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
             while(!getField(spawnLocation).isEmpty()){
                 spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
@@ -83,7 +84,7 @@ public class Map {
 
     private void spawnObstacle(){
         int mapSize = X_MAP_SIZE * Y_MAP_SIZE;
-        for(int i = 0; i < new Random().nextInt(mapSize/50, mapSize/40); i++) {
+        for(int i = 0; i < new Random().nextInt(mapSize/50, mapSize/40+1); i++) {
             Location spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
             while(!getField(spawnLocation).isEmpty()){
                 spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
