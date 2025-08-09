@@ -47,6 +47,12 @@ public class Location {
         this.yCoordinate = yCoordinate;
     }
 
+    public int getDistance(Location other){
+        int xDistance = Math.abs(this.getXCoordinate() - other.getXCoordinate());
+        int yDistance = Math.abs(this.getYCoordinate() - other.getYCoordinate());
+        return xDistance + yDistance - 1;
+    }
+
     public String toString(){
         return "(" + xCoordinate + ") | (" + yCoordinate + ")";
     }
