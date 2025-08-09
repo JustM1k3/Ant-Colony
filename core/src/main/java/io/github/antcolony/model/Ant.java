@@ -19,6 +19,7 @@ public class Ant extends GameElement{
     private final Map map;
     private boolean hasMoved = false;
     private Direction lastMove = Direction.UP;
+    private int carriedFood = 0;
 
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(ANT_VISUAL_PRIORITY, spawnLocation, IS_ANT_STACKABLE);
@@ -161,6 +162,17 @@ public class Ant extends GameElement{
         System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
         System.out.println("-----------------------------------");
         return surroundings;
+    }
+
+    public int pickUpFood(Food food){
+        int remainingCapacity = MAX_CARRY_CAPACITY - carriedFood;
+        int takeOutAmount = food.reduceFood(remainingCapacity);
+        carriedFood += takeOutAmount;
+        return takeOutAmount;
+    }
+
+    public int depositFood(){
+        return 0;
     }
 
     public int getAge() {
