@@ -21,6 +21,9 @@ public class Ant extends GameElement{
     private Direction lastMove = Direction.UP;
     private int carriedFood = 0;
 
+    //TODO get actual AntHill
+    private AntHill antHill = new AntHill(new Location(1,1), 1);
+
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(ANT_VISUAL_PRIORITY, spawnLocation, IS_ANT_STACKABLE);
         this.map = map;
@@ -165,14 +168,21 @@ public class Ant extends GameElement{
     }
 
     public int pickUpFood(Food food){
-        int remainingCapacity = MAX_CARRY_CAPACITY - carriedFood;
-        int takeOutAmount = food.reduceFood(remainingCapacity);
-        carriedFood += takeOutAmount;
-        return takeOutAmount;
+        if(getLocation().getDistance(food.getLocation()) == 0){
+            int remainingCapacity = MAX_CARRY_CAPACITY - carriedFood;
+            int takeOutAmount = food.reduceFood(remainingCapacity);
+            carriedFood += takeOutAmount;
+            return takeOutAmount;
+        }else{
+            return 0;
+        }
     }
 
-    public int depositFood(){
-        return 0;
+    public void depositFood(){
+        if(getLocation().getDistance(antHill.getLocation()) == 0){
+            antHill.depositFood(carriedFood);
+            carriedFood = 0;
+        }
     }
 
     public int getAge() {

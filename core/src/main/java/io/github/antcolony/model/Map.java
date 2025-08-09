@@ -11,6 +11,7 @@ public class Map {
     private final ArrayList<Ant> ants = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
     private final java.util.Map<Integer, Pheromone> pheromones = new HashMap<>();
+    //TODO add AntHills
 
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize){
