@@ -22,13 +22,16 @@ public class Ant extends GameElement{
     private int carriedFood = 0;
 
     //TODO get actual AntHill
-    private AntHill antHill = new AntHill(new Location(1,1), 1);
+    private final AntHill antHill;
 
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(ANT_VISUAL_PRIORITY, spawnLocation, IS_ANT_STACKABLE);
         this.map = map;
         this.colonyID = colonyID;
+        this.antHill = map.getAntHill(colonyID);
     }
+
+
     /**
      *
      * Validates the movement and returns true if successful and false if unsuccessful.

@@ -23,6 +23,7 @@ public class GameController {
         colonyOne.executeBehaviour();
         map.updateAnts();
         map.updateFood();
+        map.updatePheromones();
         currentRound++;
         checkGameState();
         map.cleanupTask();

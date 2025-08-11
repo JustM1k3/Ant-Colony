@@ -11,7 +11,13 @@ public class Map {
     private final ArrayList<Ant> ants = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
     private final java.util.Map<Integer, Pheromone> pheromones = new HashMap<>();
+    private static final int COLONY_A_ID = 0;
+    private static final int COLONY_B_ID = 1;
     //TODO add AntHills
+    private AntHill antHillA;
+    private AntHill antHillB;
+
+
 
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize){
@@ -65,6 +71,7 @@ public class Map {
     }
 
     private void spawnGameElements(){
+        spawnAntHills();
         spawnFood();
         spawnObstacle();
         spawnAnts();
@@ -98,6 +105,15 @@ public class Map {
             addElementToMap(obstacle);
         }
     }
+    //TODO spawnAntHills
+    private void spawnAntHills(){
+        Location antHillALocation = new Location(0,0);
+        Location antHillBLocation = new Location(getX_MAP_SIZE()-1, getY_MAP_SIZE()-1);
+        antHillA = new AntHill(antHillALocation, COLONY_A_ID, this);
+        antHillB = new AntHill(antHillBLocation, COLONY_B_ID, this);
+        addElementToMap(antHillA);
+        addElementToMap(antHillB);
+    }
 
     public void updateAnts(){
         //Alle Ameisen aus der liste löschen
@@ -129,6 +145,11 @@ public class Map {
         pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
     }
 
+    public void updateAnthills(){
+        antHillA.update();
+        antHillB.update();
+    }
+
     public ArrayList<Ant> getAnts() {
         return ants;
     }
@@ -138,6 +159,13 @@ public class Map {
 
     public int getY_MAP_SIZE() {
         return Y_MAP_SIZE;
+    }
+    public AntHill getAntHill(int colonyID){
+        if(colonyID == COLONY_A_ID){
+            return antHillA;
+        }else{
+            return antHillB;
+        }
     }
 
     public java.util.Map<Integer, Pheromone> getPheromoneTraces(){

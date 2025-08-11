@@ -2,6 +2,7 @@ package io.github.antcolony.model;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Random;
 
 public class AntHill extends GameElement{
     private final static boolean IS_ANTHILL_STACKABLE = false;
@@ -10,9 +11,11 @@ public class AntHill extends GameElement{
     private int foodStore = 0;
     private final List<Egg> eggs = new LinkedList<>();
     private final AntQueen queen = new AntQueen();
-    public AntHill(Location spawnLocation,int colonyID) {
+    private final Map map;
+    public AntHill(Location spawnLocation,int colonyID, Map map) {
         super(ANTHILL_VISUAL_PRIORITY, spawnLocation, IS_ANTHILL_STACKABLE);
         this.colonyID = colonyID;
+        this.map = map;
     }
 
     protected void depositFood(int amount){
@@ -21,5 +24,31 @@ public class AntHill extends GameElement{
 
     private void useFood(int amount){
         foodStore-=amount;
+    }
+
+    //TODO ants können in obstacle spawnen
+    private Location getRandomSpawnLocation(){
+        Location spawnLocation = this.getLocation();
+        Random rdm = new Random();
+        int xOffset = rdm.nextInt(-1,2);
+        int yOffset = rdm.nextInt(-1,2);
+        if(xOffset == 0 || yOffset == 0){
+            if(rdm.nextInt(2)==0){
+               xOffset++;
+            }else{
+                yOffset++;
+            }
+        }
+        spawnLocation.setXCoordinate(spawnLocation.getXCoordinate() + xOffset);
+        spawnLocation.setYCoordinate(spawnLocation.getYCoordinate() + yOffset);
+        return spawnLocation;
+    }
+
+    public void update(){
+        eggs.forEach(egg -> {
+            if (egg.hatch()) {
+                Ant hatchedAnt = new Ant(getRandomSpawnLocation(), map, colonyID);
+            }
+        });
     }
 }
