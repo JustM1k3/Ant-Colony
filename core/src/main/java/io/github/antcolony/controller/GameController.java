@@ -24,6 +24,7 @@ public class GameController {
         map.updateAnts();
         map.updateFood();
         map.updatePheromones();
+        map.updateAntHills();
         currentRound++;
         checkGameState();
         map.cleanupTask();

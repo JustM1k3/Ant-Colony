@@ -1,8 +1,6 @@
 package io.github.antcolony.model;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class AntHill extends GameElement{
     private final static boolean IS_ANTHILL_STACKABLE = false;
@@ -44,11 +42,17 @@ public class AntHill extends GameElement{
         return spawnLocation;
     }
 
-    public void update(){
-        eggs.forEach(egg -> {
-            if (egg.hatch()) {
+    public List<Ant> update(){
+        List<Ant> hatchedAnts = new ArrayList<>();
+        Iterator<Egg> eggIterator = eggs.iterator();
+        while (eggIterator.hasNext()){
+            Egg currentEgg = eggIterator.next();
+            if(currentEgg.hatch()){
                 Ant hatchedAnt = new Ant(getRandomSpawnLocation(), map, colonyID);
+                hatchedAnts.add(hatchedAnt);
+                eggIterator.remove();
             }
-        });
+        }
+        return hatchedAnts;
     }
 }

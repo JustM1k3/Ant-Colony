@@ -9,6 +9,8 @@ public class Map {
     private final int ANT_AMOUNT = 1;
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> ants = new ArrayList<>();
+    private final ArrayList<Ant> antColonyA = new ArrayList<>();
+    private final ArrayList<Ant> antColonyB = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
     private final java.util.Map<Integer, Pheromone> pheromones = new HashMap<>();
     private static final int COLONY_A_ID = 0;
@@ -145,9 +147,11 @@ public class Map {
         pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
     }
 
-    public void updateAnthills(){
-        antHillA.update();
-        antHillB.update();
+    public void updateAntHills(){
+        List<Ant> newAntsA = antHillA.update();
+        List<Ant> newAntsB = antHillB.update();
+        newAntsA.forEach(this::addElementToMap);
+        newAntsB.forEach(this::addElementToMap);
     }
 
     public ArrayList<Ant> getAnts() {

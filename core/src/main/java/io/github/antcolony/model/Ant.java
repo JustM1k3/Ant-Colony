@@ -31,7 +31,6 @@ public class Ant extends GameElement{
         this.antHill = map.getAntHill(colonyID);
     }
 
-
     /**
      *
      * Validates the movement and returns true if successful and false if unsuccessful.
