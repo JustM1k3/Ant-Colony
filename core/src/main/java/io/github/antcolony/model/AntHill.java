@@ -14,6 +14,7 @@ public class AntHill extends GameElement{
         super(ANTHILL_VISUAL_PRIORITY, spawnLocation, IS_ANTHILL_STACKABLE);
         this.colonyID = colonyID;
         this.map = map;
+        System.out.println(this.getLocation());
     }
 
     protected void depositFood(int amount){
@@ -25,16 +26,16 @@ public class AntHill extends GameElement{
     }
 
     //TODO ants können in obstacle spawnen
-    private Location getRandomSpawnLocation(){
-        Location spawnLocation = this.getLocation();
+    public Location getRandomSpawnLocation(){
+        Location spawnLocation = new Location(this.getLocation());
         Random rdm = new Random();
         int xOffset = rdm.nextInt(-1,2);
         int yOffset = rdm.nextInt(-1,2);
-        if(xOffset == 0 || yOffset == 0){
+        if(xOffset == 0 && yOffset == 0){
             if(rdm.nextInt(2)==0){
-               xOffset++;
+               xOffset = 1;
             }else{
-                yOffset++;
+                yOffset = 1;
             }
         }
         spawnLocation.setXCoordinate(spawnLocation.getXCoordinate() + xOffset);

@@ -104,10 +104,10 @@ public class Ant extends GameElement{
             }
         }
 
-        System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
+        /*System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
         System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
         System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
-        System.out.println("-----------------------------------");
+        System.out.println("-----------------------------------");*/
         return surroundings;
     }
     public List<GameElement> getSurroundings(Direction direction) throws InvalidDirectionException{
@@ -162,10 +162,10 @@ public class Ant extends GameElement{
             }
         }
 
-        System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
+        /*System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
         System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
         System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
-        System.out.println("-----------------------------------");
+        System.out.println("-----------------------------------");*/
         return surroundings;
     }
 

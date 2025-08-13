@@ -33,7 +33,7 @@ public class MapTests {
 
         //test if getField returns correct ArrayLists of GameElements
         assertEquals(map.getField(validLocation), emptyGameElementList);
-        assertEquals(map.getField(antLocation), map.getAnts());
+        assertEquals(map.getField(antLocation), map.getAllAnts());
 
     }
 

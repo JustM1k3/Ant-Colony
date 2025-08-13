@@ -6,16 +6,16 @@ import java.util.*;
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
-    private final int ANT_AMOUNT = 1;
+    private static final int INITIAL_ANT_AMOUNT_PER_COLONY = 10;
+    private static final int COLONY_AMOUNT = 2;
     private final ArrayList<GameElement>[][] map;
-    private final ArrayList<Ant> ants = new ArrayList<>();
+    private final ArrayList<Ant> allAnts = new ArrayList<>();
     private final ArrayList<Ant> antColonyA = new ArrayList<>();
     private final ArrayList<Ant> antColonyB = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
     private final java.util.Map<Integer, Pheromone> pheromones = new HashMap<>();
     private static final int COLONY_A_ID = 0;
     private static final int COLONY_B_ID = 1;
-    //TODO add AntHills
     private AntHill antHillA;
     private AntHill antHillB;
 
@@ -74,22 +74,41 @@ public class Map {
 
     private void spawnGameElements(){
         spawnAntHills();
+        spawnAnts();
         spawnFood();
         spawnObstacle();
-        spawnAnts();
     }
 
+
+    //TODO spawnlocation around anthill
     private void spawnAnts(){
-        for(int i = 0; i < ANT_AMOUNT; i++) {
-            Location spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
-            while(!getField(spawnLocation).isEmpty()){
-                spawnLocation = new Location(new Random().nextInt(X_MAP_SIZE), new Random().nextInt(Y_MAP_SIZE));
+        for(int i = 0; i < INITIAL_ANT_AMOUNT_PER_COLONY; i++) {
+            for(int colonyID = 0; colonyID < COLONY_AMOUNT; colonyID++) {
+                Location spawnLocation = getAntHill(colonyID).getRandomSpawnLocation();
+                System.out.println(spawnLocation);
+                //Location spawnLocation = new Location(10, 10);
+                boolean gotLocation = false;
+
+                while (!gotLocation) {
+                    if(!getField(spawnLocation).isEmpty()){
+                        if(!getField(spawnLocation).get(0).isStackable()){
+                            spawnLocation = getAntHill(colonyID).getRandomSpawnLocation();
+                            //spawnLocation.incrementX();
+                            continue;
+                        }
+                    }
+                    gotLocation = true;
+                }
+
+                Ant ant = new Ant(spawnLocation, this, colonyID);
+                addElementToMap(ant);
+                addAntToColony(ant, colonyID);
+                allAnts.add(ant);
             }
-            Ant ant = new Ant(spawnLocation, this, 0);
-            addElementToMap(ant);
-            ants.add(ant);
         }
     }
+
+    //TODO richtige spawn food logic
     private void spawnFood(){
         Food food = new Food(new Location(X_MAP_SIZE/2,Y_MAP_SIZE/2), 1000);
         addElementToMap(food);
@@ -107,10 +126,11 @@ public class Map {
             addElementToMap(obstacle);
         }
     }
-    //TODO spawnAntHills
+    //TODO vllt nach isEmpty checken?? wird aber als erstes aufgerufen
+    //TODO wenn anthill am rand ist outofboundsexception
     private void spawnAntHills(){
-        Location antHillALocation = new Location(0,0);
-        Location antHillBLocation = new Location(getX_MAP_SIZE()-1, getY_MAP_SIZE()-1);
+        Location antHillALocation = new Location(2,2);
+        Location antHillBLocation = new Location(getX_MAP_SIZE()-3, getY_MAP_SIZE()-3);
         antHillA = new AntHill(antHillALocation, COLONY_A_ID, this);
         antHillB = new AntHill(antHillBLocation, COLONY_B_ID, this);
         addElementToMap(antHillA);
@@ -125,11 +145,11 @@ public class Map {
             }));
         }
 
-        ants.forEach(this::addElementToMap);
+        allAnts.forEach(this::addElementToMap);
     }
 
     public void cleanupTask(){
-        getAnts().forEach(Ant::resetHasMoved);
+        getAllAnts().forEach(Ant::resetHasMoved);
     }
 
     public void updateFood(){
@@ -147,15 +167,28 @@ public class Map {
         pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
     }
 
+    public ArrayList<Ant> getAntColonyA() {
+        return antColonyA;
+    }
+
+    public ArrayList<Ant> getAntColonyB() {
+        return antColonyB;
+    }
+
+    //TODO kann man 100% schöner machen hab aber kb gerade
     public void updateAntHills(){
         List<Ant> newAntsA = antHillA.update();
         List<Ant> newAntsB = antHillB.update();
         newAntsA.forEach(this::addElementToMap);
         newAntsB.forEach(this::addElementToMap);
+        newAntsA.forEach(ant -> addAntToColony(ant, COLONY_A_ID));
+        newAntsB.forEach(ant -> addAntToColony(ant, COLONY_B_ID));
+        allAnts.addAll(newAntsA);
+        allAnts.addAll(newAntsB);
     }
 
-    public ArrayList<Ant> getAnts() {
-        return ants;
+    public ArrayList<Ant> getAllAnts() {
+        return allAnts;
     }
     public int getX_MAP_SIZE() {
         return X_MAP_SIZE;
@@ -169,6 +202,14 @@ public class Map {
             return antHillA;
         }else{
             return antHillB;
+        }
+    }
+
+    private void addAntToColony(Ant ant, int colonyID){
+        if(colonyID == COLONY_A_ID){
+            antColonyA.add(ant);
+        }else{
+            antColonyB.add(ant);
         }
     }
 

@@ -13,12 +13,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import com.badlogic.gdx.utils.Null;
-import io.github.antcolony.model.Ant;
-import io.github.antcolony.model.Border;
-import io.github.antcolony.model.Food;
-import io.github.antcolony.model.GameElement;
-import io.github.antcolony.model.Map;
-import io.github.antcolony.model.Obstacle;
+import io.github.antcolony.model.*;
 
 import java.util.Random;
 
@@ -33,6 +28,8 @@ public class MapView{
     private final Texture foodTexture = new Texture(Gdx.files.internal("ui/foodkaputt.png"));
     private final Texture obstacleTexture = new Texture(Gdx.files.internal("ui/rock_1.png"));
     private final Texture borderTexture = new Texture(Gdx.files.internal("ui/Border.png"));
+    private final Texture antHillTexture = new Texture(Gdx.files.internal("ui/AntHill.png"));
+
     private final Map gameMap;
 
     TiledMapTileLayer foodLayer;
@@ -48,6 +45,8 @@ public class MapView{
     StaticTiledMapTile obstacleTile = new StaticTiledMapTile(obstacleRegion);
     TextureRegion borderRegion = new TextureRegion(borderTexture);
     StaticTiledMapTile borderTile = new StaticTiledMapTile(borderRegion);
+    TextureRegion antHillRegion = new TextureRegion(antHillTexture);
+    StaticTiledMapTile antHillTile = new StaticTiledMapTile(antHillRegion);
 
     private static final int TILE_SIZE = 32;
     private final int WIDTH_IN_TILES;
@@ -101,6 +100,11 @@ public class MapView{
                         TiledMapTileLayer.Cell borderCell = new TiledMapTileLayer.Cell();
                         borderCell.setTile(borderTile);
                         obstacleLayer.setCell(x, y, borderCell);
+                    }
+                    if(element instanceof AntHill){
+                        TiledMapTileLayer.Cell antHillCell = new TiledMapTileLayer.Cell();
+                        antHillCell.setTile(antHillTile);
+                        obstacleLayer.setCell(x, y, antHillCell);
                     }
                 }
             }
