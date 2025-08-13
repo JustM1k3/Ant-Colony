@@ -26,8 +26,6 @@ public class AntTests {
 
         //test if resetHasMoved() works
         assertTrue(ant.moveInDirection(Direction.UP));
-
-
     }
 
 }

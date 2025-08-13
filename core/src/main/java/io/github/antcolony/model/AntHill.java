@@ -5,23 +5,34 @@ import java.util.*;
 public class AntHill extends GameElement{
     private final static boolean IS_ANTHILL_STACKABLE = false;
     private final static int ANTHILL_VISUAL_PRIORITY = 100;
+    private final static int FOOD_START_AMOUNT = 100;
     private final int colonyID;
-    private int foodStore = 0;
+    private int foodStore;
     private final List<Egg> eggs = new LinkedList<>();
-    private final AntQueen queen = new AntQueen();
+    private final AntQueen queen = new AntQueen(this);
     private final Map map;
-    public AntHill(Location spawnLocation,int colonyID, Map map) {
+
+
+
+    public AntHill(Location spawnLocation, int colonyID, Map map) {
         super(ANTHILL_VISUAL_PRIORITY, spawnLocation, IS_ANTHILL_STACKABLE);
         this.colonyID = colonyID;
         this.map = map;
+        this.foodStore = FOOD_START_AMOUNT;
     }
 
     protected void depositFood(int amount){
         foodStore+=amount;
     }
 
-    private void useFood(int amount){
-        foodStore-=amount;
+    protected int useFood(int amount){
+        if(foodStore - amount > 0){
+            foodStore -= amount;
+            return amount;
+        }
+        int takeOut = foodStore;
+        foodStore = 0;
+        return takeOut;
     }
 
     //TODO ants können in obstacle spawnen
@@ -54,5 +65,13 @@ public class AntHill extends GameElement{
             }
         }
         return hatchedAnts;
+    }
+
+    public int getFoodStore(){
+        return foodStore;
+    }
+
+    public List<Egg> getEggs() {
+        return eggs;
     }
 }
