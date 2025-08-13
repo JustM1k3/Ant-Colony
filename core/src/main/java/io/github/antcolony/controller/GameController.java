@@ -12,19 +12,19 @@ public class GameController {
     private boolean gameOver = false;
     private int currentRound = 0;
     private final Hivemind colonyOne;
-    //private final Hivemind colonyTwo;
+    private final Hivemind colonyTwo;
     private MapView mapView;
 
     //TODO zweiten softwareagenten machen
     public GameController(Map map){ //TODO add mapView to constructor
         this.map = map;
-        colonyOne = new SoftwareAgent1(map.getAllAnts());
-        //colonyTwo = new SoftwareAgent1(map.getAntColonyB());
+        colonyOne = new SoftwareAgent1(map.getAntColonyA());
+        colonyTwo = new SoftwareAgent2(map.getAntColonyB());
     }
 
     public void executeNextRound(){
         colonyOne.executeBehaviour();
-        //colonyTwo.executeBehaviour();
+        colonyTwo.executeBehaviour();
         map.updateAnts();
         map.updateFood();
         map.updatePheromones();

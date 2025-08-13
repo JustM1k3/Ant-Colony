@@ -6,7 +6,7 @@ import java.util.*;
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
-    private static final int INITIAL_ANT_AMOUNT_PER_COLONY = 10;
+    private static final int INITIAL_ANT_AMOUNT_PER_COLONY = 3;
     private static final int COLONY_AMOUNT = 2;
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> allAnts = new ArrayList<>();
@@ -85,7 +85,6 @@ public class Map {
         for(int i = 0; i < INITIAL_ANT_AMOUNT_PER_COLONY; i++) {
             for(int colonyID = 0; colonyID < COLONY_AMOUNT; colonyID++) {
                 Location spawnLocation = getAntHill(colonyID).getRandomSpawnLocation();
-                System.out.println(spawnLocation);
                 //Location spawnLocation = new Location(10, 10);
                 boolean gotLocation = false;
 

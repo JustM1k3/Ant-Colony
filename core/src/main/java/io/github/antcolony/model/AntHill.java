@@ -14,7 +14,6 @@ public class AntHill extends GameElement{
         super(ANTHILL_VISUAL_PRIORITY, spawnLocation, IS_ANTHILL_STACKABLE);
         this.colonyID = colonyID;
         this.map = map;
-        System.out.println(this.getLocation());
     }
 
     protected void depositFood(int amount){
