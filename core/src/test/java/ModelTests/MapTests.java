@@ -9,10 +9,10 @@ import java.util.ArrayList;
 
 public class MapTests {
 
-    Map map = new Map(10,10);
+    Map map = new Map(10,10, true);
     Location outOfBoundsLocation = new Location(-1,-1);
     Location validLocation = new Location(4,5);
-    Location antLocation = new Location(9,9);
+    Location borderLocation = new Location(0,0);
     ArrayList<GameElement> emptyGameElementList = new ArrayList<>();
 
 
@@ -33,7 +33,7 @@ public class MapTests {
 
         //test if getField returns correct ArrayLists of GameElements
         assertEquals(map.getField(validLocation), emptyGameElementList);
-        assertEquals(map.getField(antLocation), map.getAllAnts());
+        assertEquals(map.getField(borderLocation).get(0).getClass(), Border.class);
 
     }
 

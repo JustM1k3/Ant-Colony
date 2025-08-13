@@ -22,12 +22,14 @@ public class Map {
 
 
     @SuppressWarnings("unchecked")
-    public Map(int xSize, int ySize){
+    public Map(int xSize, int ySize, boolean empty){
         X_MAP_SIZE = xSize;
         Y_MAP_SIZE = ySize;
         map = new ArrayList[X_MAP_SIZE][Y_MAP_SIZE];
         initializeMap();
-        spawnGameElements();
+        if(!empty){
+            spawnGameElements();
+        }
     }
 
     public ArrayList<GameElement> getField(Location location) throws MapOutOfBoundsException {
