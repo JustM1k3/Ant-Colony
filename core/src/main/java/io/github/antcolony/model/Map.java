@@ -75,26 +75,22 @@ public class Map {
     }
 
     private void spawnGameElements(){
-        spawnAntHills();
-        spawnAnts();
         spawnFood();
         spawnObstacle();
+        spawnAntHills();
+        spawnAnts();
     }
 
-
-    //TODO spawnlocation around anthill
     private void spawnAnts(){
         for(int i = 0; i < INITIAL_ANT_AMOUNT_PER_COLONY; i++) {
             for(int colonyID = 0; colonyID < COLONY_AMOUNT; colonyID++) {
                 Location spawnLocation = getAntHill(colonyID).getRandomSpawnLocation();
-                //Location spawnLocation = new Location(10, 10);
                 boolean gotLocation = false;
 
                 while (!gotLocation) {
                     if(!getField(spawnLocation).isEmpty()){
                         if(!getField(spawnLocation).get(0).isStackable()){
                             spawnLocation = getAntHill(colonyID).getRandomSpawnLocation();
-                            //spawnLocation.incrementX();
                             continue;
                         }
                     }
@@ -129,13 +125,70 @@ public class Map {
     }
     //TODO vllt nach isEmpty checken?? wird aber als erstes aufgerufen
     //TODO wenn anthill am rand ist outofboundsexception
-    private void spawnAntHills(){
-        Location antHillALocation = new Location(2,2);
-        Location antHillBLocation = new Location(getX_MAP_SIZE()-3, getY_MAP_SIZE()-3);
-        antHillA = new AntHill(antHillALocation, COLONY_A_ID, this);
-        antHillB = new AntHill(antHillBLocation, COLONY_B_ID, this);
+
+    /**
+     * Anthills are now spawned in different quadrants. Anthills only spawn in places where there are no obstacles directly
+     * around them.
+     * */
+    private void spawnAntHills() {
+        int[] quadrants = getRandomQuadrants();
+        Random random = new Random();
+
+        Location[] antHillLocations = new Location[2];
+
+        for (int i = 0; i < quadrants.length; i++) {
+            int quadrant = quadrants[i];
+
+            // Bestimme Startoffsets für X/Y
+            int xOffset = (quadrant == 2 || quadrant == 3) ? X_MAP_SIZE / 2 : 0;
+            int yOffset = (quadrant == 1 || quadrant == 2) ? Y_MAP_SIZE / 2 : 0;
+
+            int width = X_MAP_SIZE / 2;
+            int height = Y_MAP_SIZE / 2;
+
+            Location location;
+            do {
+                int randomX = random.nextInt(2, width - 2) + xOffset;
+                int randomY = random.nextInt(2, height - 2) + yOffset;
+                location = new Location(randomX, randomY);
+            } while (obstaclesNearLocation(location));
+
+            antHillLocations[i] = location;
+        }
+
+        antHillA = new AntHill(antHillLocations[0], COLONY_A_ID, this);
+        antHillB = new AntHill(antHillLocations[1], COLONY_B_ID, this);
         addElementToMap(antHillA);
         addElementToMap(antHillB);
+    }
+
+    private boolean obstaclesNearLocation(Location location){
+        for(int i = location.getXCoordinate() - 1; i <= location.getXCoordinate()+1; i++){
+            for(int j =  location.getYCoordinate() - 1; j <= location.getYCoordinate()+1; j++){
+                if(!getField(i, j).isEmpty()){
+                    if(!getField(i, j).get(0).isStackable()){
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private int[] getRandomQuadrants(){
+        int[] quadrants = new int[2];
+        Random random = new Random();
+        quadrants[0] = random.nextInt(0,4);
+        quadrants[1] = random.nextInt(0,4);
+
+        while(quadrants[0] == quadrants[1]){
+            if(random.nextInt(2) == 0){
+                quadrants[0] = random.nextInt(0,4);
+            }else{
+                quadrants[1] = random.nextInt(0,4);
+            }
+        }
+        return quadrants;
     }
 
     public void updateAnts(){
