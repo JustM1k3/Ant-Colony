@@ -18,4 +18,8 @@ public class Pheromone extends GameElement{
     public void dilute(){
         currentIntensity = currentIntensity - DILUTION_RATE;
     }
+
+    public int getPheromoneTraceId(){
+        return pheromoneTraceId;
+    }
 }

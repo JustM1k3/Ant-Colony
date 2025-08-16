@@ -1,13 +1,24 @@
 package ModelTests;
 
+import io.github.antcolony.exceptions.TraceAlreadyExistsException;
+import io.github.antcolony.exceptions.TraceDoesNotExistException;
 import io.github.antcolony.model.*;
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class AntTests {
-    Map map = new Map(10,10, true);
-    Location spawnLocation = new Location(1,1);
-    Ant ant = new Ant(spawnLocation, map, 1);
+
+    Map map;
+    Location spawnLocation;
+    Ant ant;
+    @BeforeEach
+    void setupTests(){
+        map = new Map(10,10, true);
+        spawnLocation = new Location(1,1);
+        ant = new Ant(spawnLocation, map, 1);
+    }
 
     @Test
     void testMoveInDirection(){
@@ -28,4 +39,35 @@ public class AntTests {
         assertTrue(ant.moveInDirection(Direction.UP));
     }
 
+    @Test
+    void testGetSurroundings(){
+    }
+
+    @Test
+    void testGetSurroundingPheromones(){
+    }
+
+    @Test
+    void testCreateNewPheromoneTrace(){
+        //create pheromoneTrace with ID 20
+        ant.createNewPheromoneTrace(20);
+
+        //try to create a trace with the same ID
+        assertThrows(TraceAlreadyExistsException.class, () -> ant.createNewPheromoneTrace(20));
+    }
+
+    @Test
+    void testAddPheromone(){
+        //new trace
+        ant.createNewPheromoneTrace(20);
+
+        //add pheromone
+        ant.addPheromone(20);
+
+        //check if there is a pheromone with id=20 on the ants field
+        assertEquals(map.getPheromones(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()).get(0).getPheromoneTraceId(), 20);
+
+        //try to add a pheromone to a trace that does not exist
+        assertThrows(TraceDoesNotExistException.class, () -> ant.addPheromone(21));
+    }
 }
