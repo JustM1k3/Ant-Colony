@@ -70,4 +70,26 @@ public class AntTests {
         //try to add a pheromone to a trace that does not exist
         assertThrows(TraceDoesNotExistException.class, () -> ant.addPheromone(21));
     }
+
+    @Test
+    void testPickUpFood(){
+        //food in range
+        Food foodClose = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+1),30);
+        Food foodFar = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),30);
+
+        //test if pickUpFood works
+        assertEquals(ant.pickUpFood(foodClose), 20);
+
+        //ant capacity full
+        assertEquals(ant.pickUpFood(foodClose), 0);
+
+        //reset ant
+        ant = new Ant(spawnLocation, map, 1);
+
+        //take out rest
+        assertEquals(ant.pickUpFood(foodClose), 10);
+
+        //food out of range
+        assertEquals(ant.pickUpFood(foodFar), 0);
+    }
 }
