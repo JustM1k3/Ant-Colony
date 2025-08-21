@@ -1,9 +1,6 @@
 package io.github.antcolony.model;
 
-import io.github.antcolony.exceptions.InvalidDirectionException;
-import io.github.antcolony.exceptions.MapOutOfBoundsException;
-import io.github.antcolony.exceptions.TraceAlreadyExistsException;
-import io.github.antcolony.exceptions.TraceDoesNotExistException;
+import io.github.antcolony.exceptions.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -169,21 +166,24 @@ public class Ant extends GameElement{
         return surroundings;
     }
 
-    public int pickUpFood(Food food){
+    public int pickUpFood(Food food) throws OutOfReachException {
         if(getLocation().getDistance(food.getLocation()) == 0){
             int remainingCapacity = MAX_CARRY_CAPACITY - carriedFood;
             int takeOutAmount = food.reduceFood(remainingCapacity);
             carriedFood += takeOutAmount;
             return takeOutAmount;
         }else{
-            return 0;
+            throw new OutOfReachException();
         }
     }
 
-    public void depositFood(){
+    public void depositFood() throws OutOfReachException{
         if(getLocation().getDistance(antHill.getLocation()) == 0){
             antHill.depositFood(carriedFood);
             carriedFood = 0;
+            return;
+        }else{
+           throw new OutOfReachException();
         }
     }
 

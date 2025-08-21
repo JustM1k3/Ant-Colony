@@ -75,6 +75,7 @@ public class AntTests {
     void testPickUpFood(){
         //food in range
         Food foodClose = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+1),30);
+        //food out of range
         Food foodFar = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),30);
 
         //test if pickUpFood works
@@ -91,5 +92,15 @@ public class AntTests {
 
         //food out of range
         assertEquals(ant.pickUpFood(foodFar), 0);
+    }
+
+    @Test
+    void testDepositFood(){
+        //different AntHills
+        AntHill antHillClose = new AntHill(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+1),1, map);
+        AntHill antHillFar = new AntHill(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),1, map);
+
+
+
     }
 }
