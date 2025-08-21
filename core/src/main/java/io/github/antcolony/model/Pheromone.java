@@ -4,9 +4,9 @@ public class Pheromone extends GameElement{
     private static final boolean IS_PHEROMONE_STACKABLE = true;
     private static final int PHEROMONE_VISUAL_PRIORITY = 9;
     private final int pheromoneTraceId;
-    private final int INITIAL_INTENSITY = 200;
+    public static final int INITIAL_INTENSITY = 200;
 
-    private final int DILUTION_RATE = 1;
+    public static final int DILUTION_RATE = 1;
     private int currentIntensity;
 
     public Pheromone(Location spawnLocation, int pheromoneTraceId) {
@@ -21,5 +21,8 @@ public class Pheromone extends GameElement{
 
     public int getPheromoneTraceId(){
         return pheromoneTraceId;
+    }
+    public int getCurrentIntensity(){
+        return currentIntensity;
     }
 }
