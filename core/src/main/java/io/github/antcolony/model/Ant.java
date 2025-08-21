@@ -9,7 +9,7 @@ import java.util.Set;
 public class Ant extends GameElement{
     private static final int ANT_VISUAL_PRIORITY = 10;
     private static final boolean IS_ANT_STACKABLE = true;
-    private static final int MAX_CARRY_CAPACITY = 20;
+    public static final int MAX_CARRY_CAPACITY = 20;
     private static final int ANT_VIEW_DISTANCE = 1;
     private final int colonyID;
     private int age = 0;
@@ -205,5 +205,9 @@ public class Ant extends GameElement{
 
     public Direction getLastMove() {
         return lastMove;
+    }
+
+    public int getCarriedFood(){
+        return carriedFood;
     }
 }

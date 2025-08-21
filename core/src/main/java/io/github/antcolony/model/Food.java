@@ -4,8 +4,8 @@ public class Food extends GameElement{
     public static final int MAX_FOOD_STACK_SIZE = 200;
     private static final int FOOD_VISUAL_PRIORITY = 10;
     private static final boolean IS_FOOD_STACKABLE = false;
-    private static final int FOOD_ROT_THRESHOLD = 50;
-    private static final int FOOD_ROT_AMOUNT = 5;
+    public static final int FOOD_ROT_THRESHOLD = 50;
+    public static final int FOOD_ROT_AMOUNT = 5;
     private int age = 0;
     private int foodAmount;
 
@@ -38,5 +38,9 @@ public class Food extends GameElement{
         age++;
         rot();
         return foodAmount <= 0;
+    }
+
+    public int getFoodAmount(){
+        return foodAmount;
     }
 }

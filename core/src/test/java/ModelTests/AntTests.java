@@ -1,5 +1,6 @@
 package ModelTests;
 
+import io.github.antcolony.exceptions.OutOfReachException;
 import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.exceptions.TraceDoesNotExistException;
 import io.github.antcolony.model.*;
@@ -79,7 +80,7 @@ public class AntTests {
         Food foodFar = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),30);
 
         //test if pickUpFood works
-        assertEquals(ant.pickUpFood(foodClose), 20);
+        assertEquals(ant.pickUpFood(foodClose), Ant.MAX_CARRY_CAPACITY);
 
         //ant capacity full
         assertEquals(ant.pickUpFood(foodClose), 0);
@@ -91,16 +92,10 @@ public class AntTests {
         assertEquals(ant.pickUpFood(foodClose), 10);
 
         //food out of range
-        assertEquals(ant.pickUpFood(foodFar), 0);
+        assertThrows(OutOfReachException.class, () -> ant.pickUpFood(foodFar));
     }
 
     @Test
     void testDepositFood(){
-        //different AntHills
-        AntHill antHillClose = new AntHill(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+1),1, map);
-        AntHill antHillFar = new AntHill(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),1, map);
-
-
-
     }
 }
