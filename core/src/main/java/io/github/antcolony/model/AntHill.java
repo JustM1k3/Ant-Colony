@@ -4,7 +4,6 @@ import java.util.*;
 
 public class AntHill extends GameElement{
     private final static boolean IS_ANTHILL_STACKABLE = false;
-    private final static int ANTHILL_VISUAL_PRIORITY = 100;
     public final static int FOOD_START_AMOUNT = 100;
     private final int colonyID;
     private int foodStore;
@@ -14,7 +13,7 @@ public class AntHill extends GameElement{
 
 
     public AntHill(Location spawnLocation, int colonyID, Map map) {
-        super(ANTHILL_VISUAL_PRIORITY, spawnLocation, IS_ANTHILL_STACKABLE);
+        super(spawnLocation, IS_ANTHILL_STACKABLE);
         this.colonyID = colonyID;
         this.map = map;
         this.foodStore = FOOD_START_AMOUNT;
