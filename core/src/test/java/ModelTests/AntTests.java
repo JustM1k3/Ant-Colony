@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AntTests {
 
     Map map;
@@ -42,10 +45,26 @@ public class AntTests {
 
     @Test
     void testGetSurroundings(){
+        List<GameElement> field = map.getField(2, 2);
+        field.add(new Obstacle(new Location(2,2)));
+
+        assertInstanceOf(Border.class, ant.getSurroundings(Direction.TOP_LEFT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Direction.LEFT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Direction.BOTTOM_LEFT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Direction.DOWN).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Direction.BOTTOM_RIGHT).get(0));
+        assertTrue(ant.getSurroundings(Direction.RIGHT).isEmpty());
+        assertTrue(ant.getSurroundings(Direction.UP).isEmpty());
+        assertInstanceOf(Obstacle.class, ant.getSurroundings(Direction.TOP_RIGHT).get(0));
     }
 
     @Test
     void testGetSurroundingPheromones(){
+        List<GameElement> field = map.getField(2, 2);
+        field.add(new Pheromone(new Location(2,2), 20));
+
+        List<Pheromone>[][] pheromones = ant.getSurroundingPheromones();
+        assertInstanceOf(Pheromone.class, pheromones[2][2].get(0));
     }
 
     @Test
