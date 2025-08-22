@@ -3,7 +3,7 @@ package io.github.antcolony.model;
 import java.util.*;
 
 public class AntHill extends GameElement{
-    private final static int ANTHILL_VISUAL_PRIORITY = 100;
+    private final static boolean IS_ANTHILL_STACKABLE = false;
     public final static int FOOD_START_AMOUNT = 100;
     private final int colonyID;
     private int foodStore;
