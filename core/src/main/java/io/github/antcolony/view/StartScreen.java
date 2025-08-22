@@ -15,12 +15,12 @@ public class StartScreen implements Screen {
     private Stage stage;
     private SpriteBatch batch;
     private Skin skin;
-    private Texture antTexture; // <-- Feld für die Ameise
+    private Texture antTexture;
 
     public StartScreen(MainGame game) {
         stage = new Stage(new ScreenViewport());
         batch = new SpriteBatch();
-        skin = new Skin(Gdx.files.internal("ui/uiskin.json")); // LibGDX Skin Datei
+        skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
 
         Gdx.input.setInputProcessor(stage);
 
@@ -28,17 +28,35 @@ public class StartScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-        antTexture = new Texture(Gdx.files.internal("ui/Ant.png")); // Ameise laden
+        antTexture = new Texture(Gdx.files.internal("ui/Ant.png"));
 
-        // Buttons erstellen
+
         TextButton startButton = new TextButton("Start Game", skin);
+        TextButton statisticsButton = new TextButton("Statistics", skin);
+        TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
-        // Button Listener
+
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startGame();
+            }
+        });
+
+        statisticsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                // TODO: Statistik-Screen öffnen
+                System.out.println("Statistics Button clicked");
+            }
+        });
+
+        settingsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                // TODO: Settings-Screen öffnen
+                System.out.println("Settings Button clicked");
             }
         });
 
@@ -49,22 +67,21 @@ public class StartScreen implements Screen {
             }
         });
 
-        // Buttons zur Table hinzufügen
         table.add(startButton).width(200).height(60).pad(10).row();
+        table.add(statisticsButton).width(200).height(60).pad(10).row();
+        table.add(settingsButton).width(200).height(60).pad(10).row();
         table.add(exitButton).width(200).height(60).pad(10).row();
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.5f, 0.8f, 0.3f, 1); // Hintergrundfarbe
+        Gdx.gl.glClearColor(0.5f, 0.8f, 0.3f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Ameise zeichnen
         batch.begin();
-        batch.draw(antTexture, 100, 50); // Position anpassen, falls nötig
+        batch.draw(antTexture, 100, 50);
         batch.end();
 
-        // Buttons und Stage zeichnen
         stage.act(delta);
         stage.draw();
     }
@@ -74,7 +91,7 @@ public class StartScreen implements Screen {
         stage.dispose();
         batch.dispose();
         skin.dispose();
-        antTexture.dispose(); // Ameise freigeben
+        antTexture.dispose();
     }
 
     @Override
