@@ -4,7 +4,6 @@ import io.github.antcolony.exceptions.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 public class Ant extends GameElement{
     private static final int ANT_VISUAL_PRIORITY = 10;
@@ -17,8 +16,6 @@ public class Ant extends GameElement{
     private boolean hasMoved = false;
     private Direction lastMove = Direction.UP;
     private int carriedFood = 0;
-
-    //TODO get actual AntHill
     private final AntHill antHill;
 
     public Ant(Location spawnLocation, Map map, int colonyID){
@@ -63,8 +60,6 @@ public class Ant extends GameElement{
         }else{
             return false;
         }
-
-
     }
 
     private boolean validateMove(Location location){
@@ -100,11 +95,6 @@ public class Ant extends GameElement{
                 }
             }
         }
-
-        /*System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
-        System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
-        System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
-        System.out.println("-----------------------------------");*/
         return surroundings;
     }
     public List<GameElement> getSurroundings(Direction direction) throws InvalidDirectionException{
@@ -140,7 +130,6 @@ public class Ant extends GameElement{
         map.getField(this.getLocation()).add(pheromone);
     }
 
-
     @SuppressWarnings("unchecked")
     public List<Pheromone>[][] getSurroundingPheromones(){
         List<Pheromone>[][] surroundings = new ArrayList[1+2*ANT_VIEW_DISTANCE][1+2*ANT_VIEW_DISTANCE];
@@ -158,11 +147,6 @@ public class Ant extends GameElement{
                 }
             }
         }
-
-        /*System.out.println(surroundings[0][2] + " | " + surroundings[1][2] + " | " + surroundings[2][2]);
-        System.out.println(surroundings[0][1] + " | " + surroundings[1][1] + " | " + surroundings[2][1]);
-        System.out.println(surroundings[0][0] + " | " + surroundings[1][0] + " | " + surroundings[2][0]);
-        System.out.println("-----------------------------------");*/
         return surroundings;
     }
 

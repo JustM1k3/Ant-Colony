@@ -1,5 +1,4 @@
 package io.github.antcolony.model;
-import java.util.*;
 
 /**
  * - The queen must eat to avoid starvation.

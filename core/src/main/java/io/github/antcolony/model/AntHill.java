@@ -9,7 +9,6 @@ public class AntHill extends GameElement{
     private final int colonyID;
     private int foodStore;
     private final List<Egg> eggs = new LinkedList<>();
-    private final AntQueen queen = new AntQueen(this);
     private final Map map;
 
 
@@ -35,7 +34,6 @@ public class AntHill extends GameElement{
         return takeOut;
     }
 
-    //TODO ants können in obstacle spawnen
     public Location getRandomSpawnLocation(){
         Location spawnLocation = new Location(this.getLocation());
         Random rdm = new Random();

@@ -123,8 +123,6 @@ public class Map {
             addElementToMap(obstacle);
         }
     }
-    //TODO vllt nach isEmpty checken?? wird aber als erstes aufgerufen
-    //TODO wenn anthill am rand ist outofboundsexception
 
     /**
      * Anthills are now spawned in different quadrants. Anthills only spawn in places where there are no obstacles directly
