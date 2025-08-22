@@ -2,7 +2,6 @@ package io.github.antcolony.model;
 
 public class Food extends GameElement{
     public static final int MAX_FOOD_STACK_SIZE = 200;
-    private static final int FOOD_VISUAL_PRIORITY = 10;
     private static final boolean IS_FOOD_STACKABLE = false;
     public static final int FOOD_ROT_THRESHOLD = 50;
     public static final int FOOD_ROT_AMOUNT = 5;
@@ -10,7 +9,7 @@ public class Food extends GameElement{
     private int foodAmount;
 
     public Food(Location spawnLocation, int foodAmount) {
-        super(FOOD_VISUAL_PRIORITY, spawnLocation, IS_FOOD_STACKABLE);
+        super(spawnLocation, IS_FOOD_STACKABLE);
         this.foodAmount = foodAmount;
     }
 
