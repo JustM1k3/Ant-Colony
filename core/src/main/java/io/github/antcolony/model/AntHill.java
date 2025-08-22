@@ -4,7 +4,7 @@ import java.util.*;
 
 public class AntHill extends GameElement{
     private final static int ANTHILL_VISUAL_PRIORITY = 100;
-    private final static int FOOD_START_AMOUNT = 100;
+    public final static int FOOD_START_AMOUNT = 100;
     private final int colonyID;
     private int foodStore;
     private final List<Egg> eggs = new LinkedList<>();

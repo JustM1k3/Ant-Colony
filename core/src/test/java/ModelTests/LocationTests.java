@@ -1,7 +1,6 @@
 package ModelTests;
 
 import io.github.antcolony.model.Location;
-import io.github.antcolony.model.Pheromone;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
