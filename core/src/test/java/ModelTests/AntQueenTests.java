@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class AntQueenTests {
-
     AntHill antHill;
     AntQueen antQueen;
     Location spawnLocation = new Location(0,0);
@@ -18,7 +17,6 @@ public class AntQueenTests {
     void setup(){
         antHill = new AntHill(spawnLocation, 0, map);
         antQueen = new AntQueen(antHill);
-
     }
     @Test
     void testEat(){

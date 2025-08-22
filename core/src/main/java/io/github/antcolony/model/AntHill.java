@@ -20,11 +20,11 @@ public class AntHill extends GameElement{
         this.foodStore = FOOD_START_AMOUNT;
     }
 
-    protected void depositFood(int amount){
+    public void depositFood(int amount){
         foodStore+=amount;
     }
 
-    protected int useFood(int amount){
+    public int useFood(int amount){
         if(foodStore - amount > 0){
             foodStore -= amount;
             return amount;
