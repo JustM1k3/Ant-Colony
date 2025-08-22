@@ -31,7 +31,6 @@ public class MapView{
     private final Texture antHillTexture = new Texture(Gdx.files.internal("ui/AntHill.png"));
 
     private final Map gameMap;
-
     TiledMapTileLayer foodLayer;
     TiledMapTileLayer antLayer;
     TiledMapTileLayer obstacleLayer;
