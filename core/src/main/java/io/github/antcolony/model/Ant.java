@@ -17,8 +17,6 @@ public class Ant extends GameElement{
     private boolean hasMoved = false;
     private Direction lastMove = Direction.UP;
     private int carriedFood = 0;
-
-    //TODO get actual AntHill
     private final AntHill antHill;
 
     public Ant(Location spawnLocation, Map map, int colonyID){

@@ -45,17 +45,17 @@ public class AntQueen {
      *
      * @param eggAmount The number of eggs that the queen should “produce” in this round
      * */
-    public void produceEggs(int eggAmount){
+    public int produceEggs(int eggAmount){
         int producedEggs = eggAmount;
-        if((eggAmount * FOOD_PER_EGG) >= antHill.getFoodStore()){
+        if((eggAmount * FOOD_PER_EGG) <= antHill.getFoodStore()){
             antHill.useFood(eggAmount*FOOD_PER_EGG);
         }else{
             producedEggs = antHill.getFoodStore()/FOOD_PER_EGG;
             antHill.useFood(producedEggs*FOOD_PER_EGG);
         }
-        while(producedEggs != 0){
+        for(int i = 0; i < producedEggs; i++){
             antHill.getEggs().add(new Egg());
-            producedEggs--;
         }
+        return producedEggs;
     }
 }
