@@ -11,7 +11,7 @@ public class AntHill extends GameElement{
     private int foodStore;
     private final List<Egg> eggs = new LinkedList<>();
     private final Map map;
-
+    private final AntQueen antQueen;
 
 
     public AntHill(Location spawnLocation, int colonyID, Map map) {
@@ -19,6 +19,7 @@ public class AntHill extends GameElement{
         this.colonyID = colonyID;
         this.map = map;
         this.foodStore = FOOD_START_AMOUNT;
+        this.antQueen = new AntQueen(this);
     }
 
     public void depositFood(int amount){
@@ -68,6 +69,10 @@ public class AntHill extends GameElement{
 
     public int getFoodStore(){
         return foodStore;
+    }
+
+    public AntQueen getAntQueen() {
+        return antQueen;
     }
 
     public List<Egg> getEggs() {

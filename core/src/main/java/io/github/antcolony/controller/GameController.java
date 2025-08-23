@@ -28,14 +28,19 @@ public class GameController {
         map.updateAnts();
         map.updatePheromones();
         map.updateAntHills();
-        map.updateFood();   
+        map.updateFood();
         currentRound++;
         checkGameState();
+        map.ageAnts();
         map.cleanupTask();
     }
 
     private void checkGameState(){
         if(currentRound == MAX_ROUND_COUNT){
+            gameOver = true;
+        }
+        if(map.getAntHill(0).getAntQueen().getHealth() == 0 ||
+            map.getAntHill(1).getAntQueen().getHealth() == 0){
             gameOver = true;
         }
     }

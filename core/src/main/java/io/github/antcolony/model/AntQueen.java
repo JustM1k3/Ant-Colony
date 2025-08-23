@@ -10,8 +10,7 @@ public class AntQueen {
     private static final int FOOD_PER_EGG = Settings.getAntQueenFoodPerEgg();
     private static final int QUEEN_MAX_HP = Settings.getQueenMaxHP();
     private static final int DAMAGE_PER_ROUND = Settings.getQueenDamagePerRound();
-    private int health;
-
+    private int health = QUEEN_MAX_HP;
     private final AntHill antHill;
     public AntQueen(AntHill antHill){
         this.antHill = antHill;
@@ -57,5 +56,9 @@ public class AntQueen {
             antHill.getEggs().add(new Egg());
         }
         return producedEggs;
+    }
+
+    public int getHealth() {
+        return health;
     }
 }

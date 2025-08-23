@@ -215,6 +215,18 @@ public class Map {
         getAllAnts().forEach(Ant::resetHasMoved);
     }
 
+    public void ageAnts(){
+        Iterator<Ant> iterator = allAnts.iterator();
+        while (iterator.hasNext()){
+            Ant ant = iterator.next();
+            ant.setAge(ant.getAge()+1);
+            if(ant.getAge() >= ant.getCalculatedDeathAge()){
+                getField(ant.getLocation()).remove(ant);
+                iterator.remove();
+            }
+        }
+    }
+
     public void updatePheromones(){
         pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
     }

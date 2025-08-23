@@ -3,6 +3,8 @@ package io.github.antcolony.controller;
 public class Settings {
 
     private static int antMaxCarryCapacity;
+    private static int earliestDeathAge;
+    private static int latestDeathAge;
     private static int anthillFoodStartAmount;
     private static int antQueenFoodPerEgg;
     private static int queenMaxHP;
@@ -10,7 +12,7 @@ public class Settings {
     private static int eggHatchTime;
     public static Difficulty difficulty;
 
-    private static float gameSpeed = 0.25f;
+    private static float gameSpeed = 0.1f;
 
 
     public static void setDifficulty(Difficulty difficulty){
@@ -19,6 +21,8 @@ public class Settings {
             case HARD:
                 antMaxCarryCapacity = 10;
                 anthillFoodStartAmount = 100;
+                earliestDeathAge = 100;
+                latestDeathAge = 125;
                 antQueenFoodPerEgg = 30;
                 queenMaxHP = 100;
                 queenDamagePerRound = 3;
@@ -26,6 +30,8 @@ public class Settings {
                 break;
             case MEDIUM:
                 antMaxCarryCapacity = 15;
+                earliestDeathAge = 150;
+                latestDeathAge = 175;
                 anthillFoodStartAmount = 200;
                 antQueenFoodPerEgg = 25;
                 queenMaxHP = 150;
@@ -34,6 +40,8 @@ public class Settings {
                 break;
             default:
                 antMaxCarryCapacity = 20;
+                earliestDeathAge = 175;
+                latestDeathAge = 200;
                 anthillFoodStartAmount = 300;
                 antQueenFoodPerEgg = 20;
                 queenMaxHP = 200;
@@ -59,6 +67,14 @@ public class Settings {
 
     public static int getAntMaxCarryCapacity() {
         return antMaxCarryCapacity;
+    }
+
+    public static int getEarliestDeathAge() {
+        return earliestDeathAge;
+    }
+
+    public static int getLatestDeathAge() {
+        return latestDeathAge;
     }
 
     public static int getAnthillFoodStartAmount() {
