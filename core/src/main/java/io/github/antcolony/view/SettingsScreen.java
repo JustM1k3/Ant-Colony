@@ -7,7 +7,9 @@ import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.sun.tools.javac.comp.Todo;
 import io.github.antcolony.MainGame;
+import io.github.antcolony.controller.Settings;
 
 public class SettingsScreen implements Screen {
 
@@ -42,6 +44,7 @@ public class SettingsScreen implements Screen {
         table.add(speedLabel).pad(10);
         table.add(speedBox).pad(10).row();
 
+        //TODO Die GameSpeed kann jetzt über Settings.setGameSpeed(...) angepasst werden.
 
         Label modeLabel = new Label("Game Mode:", labelStyle);
         SelectBox<String> modeBox = new SelectBox<>(skin);

@@ -9,7 +9,7 @@ public class GameScreen implements Screen {
     private final MapView view;
 
     private float timeSinceLastUpdate = 0;
-    private static final float UPDATE_INTERVAL = 0.1f;
+    private static float UPDATE_INTERVAL = Settings.getGameSpeed();
 
     public GameScreen(GameController controller, MapView view) {
         this.controller = controller;
@@ -20,6 +20,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         timeSinceLastUpdate += delta;
+        UPDATE_INTERVAL = Settings.getGameSpeed();
 
         if (!controller.isGameOver() && timeSinceLastUpdate >= UPDATE_INTERVAL) {
             controller.executeNextRound();

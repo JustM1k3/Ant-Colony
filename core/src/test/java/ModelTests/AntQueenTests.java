@@ -16,7 +16,7 @@ public class AntQueenTests {
     Map map = new Map(10,10, true);
     @BeforeEach
     void setup(){
-        Settings.setDifficulty(Settings.Difficulty.easy);
+        Settings.setDifficulty(Settings.Difficulty.EASY);
         antHill = new AntHill(spawnLocation, 0, map);
         antQueen = new AntQueen(antHill);
     }

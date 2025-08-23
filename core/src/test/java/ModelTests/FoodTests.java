@@ -12,11 +12,9 @@ public class FoodTests {
 
     private static final int START_AMOUNT = 200;
     Food food;
-    Food food2;
     @BeforeEach
     void setup(){
         food = new Food(new Location(0,0), START_AMOUNT);
-        food2 = new Food(new Location(0,0), START_AMOUNT);
     }
 
     @Test
@@ -31,22 +29,5 @@ public class FoodTests {
 
         //take out too much
         assertEquals(food.reduceFood(150), 130);
-
-        //test rot if food is empty
-        assertTrue(food.updateFood());
-
-        //test rot if food is not empty
-        assertFalse(food2.updateFood());
-
-        //rot threshold not yet reached
-        assertEquals(food2.getFoodAmount(), START_AMOUNT);
-
-        //update one time more than threshold
-        for(int i = 0; i < Food.FOOD_ROT_THRESHOLD; i++){
-            food2.updateFood();
-        }
-
-        //food should have rotted one time
-        assertEquals(food2.getFoodAmount(), START_AMOUNT - Food.FOOD_ROT_AMOUNT);
     }
 }

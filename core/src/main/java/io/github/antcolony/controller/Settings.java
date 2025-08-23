@@ -10,12 +10,13 @@ public class Settings {
     private static int eggHatchTime;
     public static Difficulty difficulty;
 
+    private static float gameSpeed = 0.25f;
 
 
     public static void setDifficulty(Difficulty difficulty){
         Settings.difficulty = difficulty;
         switch (difficulty){
-            case hard:
+            case HARD:
                 antMaxCarryCapacity = 10;
                 anthillFoodStartAmount = 100;
                 antQueenFoodPerEgg = 30;
@@ -23,7 +24,7 @@ public class Settings {
                 queenDamagePerRound = 3;
                 eggHatchTime = 20;
                 break;
-            case medium:
+            case MEDIUM:
                 antMaxCarryCapacity = 15;
                 anthillFoodStartAmount = 200;
                 antQueenFoodPerEgg = 25;
@@ -38,6 +39,20 @@ public class Settings {
                 queenMaxHP = 200;
                 queenDamagePerRound = 1;
                 eggHatchTime = 10;
+                break;
+        }
+    }
+
+    public static void setGameSpeed(Speed speed){
+        switch (speed){
+            case FAST:
+                gameSpeed = 0.05f;
+                break;
+            case SLOW:
+                gameSpeed = 0.25f;
+                break;
+            default:
+                gameSpeed = 0.1f;
                 break;
         }
     }
@@ -66,8 +81,16 @@ public class Settings {
         return eggHatchTime;
     }
 
+    public static float getGameSpeed() {
+        return gameSpeed;
+    }
+
     public enum Difficulty{
-        easy, medium, hard
+        EASY, MEDIUM, HARD
+    }
+
+    public enum Speed{
+        SLOW, NORMAL, FAST
     }
 
 }

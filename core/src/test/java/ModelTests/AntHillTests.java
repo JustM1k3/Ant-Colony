@@ -1,15 +1,11 @@
 package ModelTests;
 
 import io.github.antcolony.controller.Settings;
-import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import io.github.antcolony.model.AntHill;
-import io.github.antcolony.model.AntQueen;
 import io.github.antcolony.model.Location;
 import io.github.antcolony.model.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,7 +15,7 @@ public class AntHillTests {
     Map map = new Map(10,10, true);
     @BeforeEach
     void setup(){
-        Settings.setDifficulty(Settings.Difficulty.easy);
+        Settings.setDifficulty(Settings.Difficulty.EASY);
         antHill = new AntHill(spawnLocation, 0, map);
     }
     @Test

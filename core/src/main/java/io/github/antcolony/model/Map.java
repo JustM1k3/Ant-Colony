@@ -200,19 +200,19 @@ public class Map {
         allAnts.forEach(this::addElementToMap);
     }
 
-    public void cleanupTask(){
-        getAllAnts().forEach(Ant::resetHasMoved);
-    }
-
     public void updateFood(){
         Iterator<Food> iterator = foodList.iterator();
-        while(iterator.hasNext()){
+        while (iterator.hasNext()){
             Food food = iterator.next();
-            if(food.updateFood()){
+            if(food.getFoodAmount() <= 0){
                 getField(food.getLocation()).remove(food);
                 iterator.remove();
             }
         }
+    }
+
+    public void cleanupTask(){
+        getAllAnts().forEach(Ant::resetHasMoved);
     }
 
     public void updatePheromones(){

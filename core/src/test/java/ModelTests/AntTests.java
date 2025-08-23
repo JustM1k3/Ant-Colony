@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AntTests {
@@ -20,7 +19,7 @@ public class AntTests {
     Ant ant;
     @BeforeEach
     void setupTests(){
-        Settings.setDifficulty(Settings.Difficulty.easy);
+        Settings.setDifficulty(Settings.Difficulty.EASY);
         map = new Map(10,10, true);
         spawnLocation = new Location(1,1);
         ant = new Ant(spawnLocation, map, 1);
