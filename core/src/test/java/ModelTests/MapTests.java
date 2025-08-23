@@ -34,7 +34,14 @@ public class MapTests {
         //test if getField returns correct ArrayLists of GameElements
         assertEquals(map.getField(validLocation), emptyGameElementList);
         assertEquals(map.getField(borderLocation).get(0).getClass(), Border.class);
-
     }
 
+    @Test
+    void testGetPheromones(){
+        //place pheromone
+        Pheromone pheromone = new Pheromone(new Location(1,1), 22);
+        map.getField(1,1).add(pheromone);
+        //get pheromone
+        assertEquals(map.getPheromones(1,1).get(0), pheromone);
+    }
 }
