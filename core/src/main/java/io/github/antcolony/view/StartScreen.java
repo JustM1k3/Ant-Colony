@@ -14,7 +14,6 @@ public class StartScreen implements Screen {
 
     private Stage stage;
     private Skin skin;
-    private Texture antTexture;
     private MainGame game;
 
     public StartScreen(MainGame game) {
@@ -26,8 +25,6 @@ public class StartScreen implements Screen {
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
-
-        antTexture = new Texture(Gdx.files.internal("ui/Ant.png"));
 
         TextButton startButton = new TextButton("Start Game", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
@@ -68,16 +65,12 @@ public class StartScreen implements Screen {
         stage.act(delta);
         stage.draw();
 
-        stage.getBatch().begin();
-        stage.getBatch().draw(antTexture, 100, 50);
-        stage.getBatch().end();
     }
 
     @Override
     public void dispose() {
         stage.dispose();
         skin.dispose();
-        antTexture.dispose();
     }
 
     @Override

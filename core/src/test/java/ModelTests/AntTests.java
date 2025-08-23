@@ -49,14 +49,14 @@ public class AntTests {
         List<GameElement> field = map.getField(2, 2);
         field.add(new Obstacle(new Location(2,2)));
 
-        assertInstanceOf(Border.class, ant.getSurroundings(Direction.TOP_LEFT).get(0));
-        assertInstanceOf(Border.class, ant.getSurroundings(Direction.LEFT).get(0));
-        assertInstanceOf(Border.class, ant.getSurroundings(Direction.BOTTOM_LEFT).get(0));
-        assertInstanceOf(Border.class, ant.getSurroundings(Direction.DOWN).get(0));
-        assertInstanceOf(Border.class, ant.getSurroundings(Direction.BOTTOM_RIGHT).get(0));
-        assertTrue(ant.getSurroundings(Direction.RIGHT).isEmpty());
-        assertTrue(ant.getSurroundings(Direction.UP).isEmpty());
-        assertInstanceOf(Obstacle.class, ant.getSurroundings(Direction.TOP_RIGHT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Surrounding.TOP_LEFT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Surrounding.LEFT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Surrounding.BOTTOM_LEFT).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Surrounding.BOTTOM).get(0));
+        assertInstanceOf(Border.class, ant.getSurroundings(Surrounding.BOTTOM_RIGHT).get(0));
+        assertTrue(ant.getSurroundings(Surrounding.RIGHT).isEmpty());
+        assertTrue(ant.getSurroundings(Surrounding.TOP).isEmpty());
+        assertInstanceOf(Obstacle.class, ant.getSurroundings(Surrounding.TOP_RIGHT).get(0));
     }
 
     @Test

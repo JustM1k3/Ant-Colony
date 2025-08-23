@@ -24,28 +24,29 @@ public class SoftwareAgent2 extends Hivemind{
             Direction randomDirection = directions.get(random.nextInt(directions.size()));
             //ant.getSurroundings(); //TODO fixen dass man getSur() auch nach move aufrufen kann loc der ameise wird aktualisiert, das map array jedoch noch nicht => führt dazu dass ameise nicht in der mitte der surroundings ist
             // Bewegung in zufälliger Richtung
-            //ant.moveInDirection(randomDirection);
+            ant.moveInDirection(randomDirection);
 
             try{
                 ant.createNewPheromoneTrace(12);
             }catch (Exception e){
 
             }
-            ant.addPheromone(12);
-            List<GameElement>[][] surroundings = ant.getSurroundings();
-            if(!ant.getSurroundings(Direction.DOWN).isEmpty()){
-                if(!ant.getSurroundings(Direction.DOWN).get(0).isStackable()){
-                    if(!ant.getSurroundings(Direction.RIGHT).isEmpty()){
-                        if(!ant.getSurroundings(Direction.LEFT).isEmpty()){
-                            ant.moveInDirection(Direction.UP);
-                        }
-                        ant.moveInDirection(Direction.LEFT);
-                    }
-                    ant.moveInDirection(Direction.RIGHT);
-                }
-            }
 
-            ant.moveInDirection(Direction.LEFT);
+//            ant.addPheromone(12);
+//            List<GameElement>[][] surroundings = ant.getSurroundings();
+//            if(!ant.getSurroundings(Direction.DOWN).isEmpty()){
+//                if(!ant.getSurroundings(Direction.DOWN).get(0).isStackable()){
+//                    if(!ant.getSurroundings(Direction.RIGHT).isEmpty()){
+//                        if(!ant.getSurroundings(Direction.LEFT).isEmpty()){
+//                            ant.moveInDirection(Direction.UP);
+//                        }
+//                        ant.moveInDirection(Direction.LEFT);
+//                    }
+//                    ant.moveInDirection(Direction.RIGHT);
+//                }
+//            }
+//
+//            ant.moveInDirection(Direction.LEFT);
             // Debug-Ausgabe
             //System.out.println("Ameise bewegt sich nach " + randomDirection);
             //System.out.println("Location: x:" + ant.getLocation().getXCoordinate() +

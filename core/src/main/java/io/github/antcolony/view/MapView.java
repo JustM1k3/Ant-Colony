@@ -23,20 +23,25 @@ public class MapView{
     private TiledMap map;
     private TiledMapRenderer renderer;
 
-    private Texture grasstexture;
-    private final Texture antTexture = new Texture(Gdx.files.internal("ui/Ant.png"));;
-    private final Texture foodTexture = new Texture(Gdx.files.internal("ui/foodkaputt.png"));
-    private final Texture obstacleTexture = new Texture(Gdx.files.internal("ui/rock_1.png"));
-    private final Texture borderTexture = new Texture(Gdx.files.internal("ui/Border.png"));
-    private final Texture antHillTexture = new Texture(Gdx.files.internal("ui/AntHill.png"));
+    private final Texture backgroundTexture = new Texture(Gdx.files.internal("ui/MapTextures/background.png"));
+    private final Texture ant1Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant1.png"));
+    private final Texture ant2Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant2.png"));
+    private final Texture foodTexture = new Texture(Gdx.files.internal("ui/MapTextures/food.png"));
+    private final Texture obstacleTexture = new Texture(Gdx.files.internal("ui/MapTextures/obstacle.png"));
+    private final Texture borderTexture = new Texture(Gdx.files.internal("ui/MapTextures/border.png"));
+    private final Texture antHillTexture = new Texture(Gdx.files.internal("ui/MapTextures/antHill.png"));
 
     private final Map gameMap;
+    TiledMapTileLayer backgroundLayer;
     TiledMapTileLayer foodLayer;
     TiledMapTileLayer antLayer;
     TiledMapTileLayer obstacleLayer;
-    TextureRegion antRegion = new TextureRegion(antTexture);
-    StaticTiledMapTile antTile = new StaticTiledMapTile(antRegion);
-
+    TextureRegion backgroundRegion = new TextureRegion(backgroundTexture);
+    StaticTiledMapTile backgroundTile = new StaticTiledMapTile(backgroundRegion);
+    TextureRegion ant1Region = new TextureRegion(ant1Texture);
+    StaticTiledMapTile ant1Tile = new StaticTiledMapTile(ant1Region);
+    TextureRegion ant2Region = new TextureRegion(ant2Texture);
+    StaticTiledMapTile ant2Tile = new StaticTiledMapTile(ant2Region);
     TextureRegion foodRegion = new TextureRegion(foodTexture);
     StaticTiledMapTile foodTile = new StaticTiledMapTile(foodRegion);
 
@@ -68,7 +73,7 @@ public class MapView{
         int heightInTiles = gameMap.getY_MAP_SIZE();
 
         map = new TiledMap();
-        TiledMapTileLayer backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
+        backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
         foodLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
         antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
         obstacleLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
@@ -76,13 +81,17 @@ public class MapView{
         for(int x = 0; x < widthInTiles; x++) {
             for (int y = 0; y < heightInTiles; y++) {
                 TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-                cell.setTile(randomizedGrass());
+                cell.setTile(backgroundTile);
                 backgroundLayer.setCell(x, y, cell);
 
                 for(GameElement element: gameMap.getField(x,y)){
                     if(element instanceof Ant){
                         TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
-                        antCell.setTile(antTile);
+                        if(((Ant) element).getColonyID() == 0){
+                            antCell.setTile(ant1Tile);
+                        }else{
+                            antCell.setTile(ant2Tile);
+                        }
                         antLayer.setCell(x, y, antCell);
                     }
                     if(element instanceof Food){
@@ -116,29 +125,6 @@ public class MapView{
         renderer = new OrthogonalTiledMapRenderer(map);
     }
 
-    private StaticTiledMapTile randomizedGrass(){
-
-        int randNum = new Random().nextInt(10);
-        TextureRegion grassRegion = null;
-        switch (randNum){
-            case 1:
-                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_1.png"));
-                break;
-            case 2:
-                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_2.png"));
-                break;
-            case 3:
-                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_3.png"));
-                break;
-            default:
-                grasstexture = new Texture(Gdx.files.internal("ui/Grass_Variant_0_Plain.png"));
-                break;
-        }
-        grassRegion = new TextureRegion(grasstexture);
-        return new StaticTiledMapTile(grassRegion);
-
-    }
-
     public void updateMap() {
         // Entferne den alten Ameisenlayer (immer Layer 2)
         map.getLayers().remove(antLayer);
@@ -152,7 +138,11 @@ public class MapView{
                 for (GameElement element : gameMap.getField(x, y)) {
                     if (element instanceof Ant) {
                         TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
-                        antCell.setTile(antTile);
+                        if(((Ant) element).getColonyID() == 0){
+                            antCell.setTile(ant1Tile);
+                        }else{
+                            antCell.setTile(ant2Tile);
+                        }
                         switch (((Ant) element).getLastMove()){
                             case UP:
                                 antCell.setRotation(0);
@@ -189,7 +179,7 @@ public class MapView{
     }
 
     public void dispose() {
-        grasstexture.dispose();
+        backgroundTexture.dispose();
         map.dispose();
     }
 }
