@@ -1,7 +1,9 @@
 package io.github.antcolony.model;
 
+import io.github.antcolony.controller.Settings;
+
 public class Egg {
-    public static final int EGG_HATCH_TIME = 15;
+    public static final int EGG_HATCH_TIME = Settings.getEggHatchTime();
     private int age = 0;
     public boolean hatch(){
         age++;

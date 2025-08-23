@@ -1,5 +1,6 @@
 package ModelTests;
 
+import io.github.antcolony.controller.Settings;
 import io.github.antcolony.exceptions.OutOfReachException;
 import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.exceptions.TraceDoesNotExistException;
@@ -19,6 +20,7 @@ public class AntTests {
     Ant ant;
     @BeforeEach
     void setupTests(){
+        Settings.setDifficulty(Settings.Difficulty.easy);
         map = new Map(10,10, true);
         spawnLocation = new Location(1,1);
         ant = new Ant(spawnLocation, map, 1);

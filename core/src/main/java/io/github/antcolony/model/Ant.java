@@ -1,5 +1,6 @@
 package io.github.antcolony.model;
 
+import io.github.antcolony.controller.Settings;
 import io.github.antcolony.exceptions.*;
 
 import java.util.ArrayList;
@@ -7,7 +8,7 @@ import java.util.List;
 
 public class Ant extends GameElement{
     private static final boolean IS_ANT_STACKABLE = true;
-    public static final int MAX_CARRY_CAPACITY = 20;
+    public static final int MAX_CARRY_CAPACITY = Settings.getAntMaxCarryCapacity();
     private static final int ANT_VIEW_DISTANCE = 1;
     private final int colonyID;
     private int age = 0;

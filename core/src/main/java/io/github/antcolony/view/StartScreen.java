@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.antcolony.MainGame;
+import io.github.antcolony.controller.Settings;
 
 public class StartScreen implements Screen {
 
@@ -33,9 +34,10 @@ public class StartScreen implements Screen {
         TextButton exitButton = new TextButton("Exit", skin);
 
         startButton.addListener(new ClickListener() {
+            //TODO hier an startGame die ausgewählte Difficulty übergeben
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.startGame();
+                game.startGame(Settings.Difficulty.easy);
             }
         });
 

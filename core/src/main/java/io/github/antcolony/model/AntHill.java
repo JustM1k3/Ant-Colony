@@ -1,10 +1,12 @@
 package io.github.antcolony.model;
 
+import io.github.antcolony.controller.Settings;
+
 import java.util.*;
 
 public class AntHill extends GameElement{
     private final static boolean IS_ANTHILL_STACKABLE = false;
-    public final static int FOOD_START_AMOUNT = 100;
+    public final static int FOOD_START_AMOUNT = Settings.getAnthillFoodStartAmount();
     private final int colonyID;
     private int foodStore;
     private final List<Egg> eggs = new LinkedList<>();
