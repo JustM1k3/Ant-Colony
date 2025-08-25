@@ -1,5 +1,7 @@
 package io.github.antcolony.model;
 
+import java.util.Objects;
+
 public class Location {
     private int xCoordinate;
     private int yCoordinate;
@@ -52,8 +54,22 @@ public class Location {
         int yDistance = Math.abs(this.getYCoordinate() - other.getYCoordinate());
         return xDistance + yDistance - 1;
     }
-
+    @Override
     public String toString(){
         return "(" + xCoordinate + ") | (" + yCoordinate + ")";
     }
+
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(!(o instanceof Location)) return false;
+        Location other = (Location) o;
+        return xCoordinate == other.getXCoordinate() && yCoordinate == other.getYCoordinate();
+    }
+
+    @Override
+    public int hashCode(){
+        return Objects.hash(xCoordinate, yCoordinate);
+    }
+
 }

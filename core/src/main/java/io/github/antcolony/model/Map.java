@@ -105,11 +105,59 @@ public class Map {
         }
     }
 
-    //TODO richtige spawn food logic
+    //TODO Wenn zwei Cluster nah beieinander Spawnen, kann es dazu kommen, dass zwei Food Elemente auf einem Feld sind.
+    // Sollen diese dann zu einem gemerged werden, oder soll das unterbunden werden damit quasi ein größerer Cluster entsteht?
     private void spawnFood(){
-        Food food = new Food(new Location(X_MAP_SIZE/2,Y_MAP_SIZE/2), 1000);
-        addElementToMap(food);
-        foodList.add(food);
+        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 10.0);
+
+        for(int i = 0; i < randomClusterSpots; i++){
+            int clusterSize = new Random().nextInt(0, X_MAP_SIZE/10 + 1);
+            Random rand = new Random();
+            Location clusterLocation = new Location(rand.nextInt(1,X_MAP_SIZE-1), rand.nextInt(1,Y_MAP_SIZE-1));
+            ArrayList<Location> cluster = buildCluster(clusterLocation, clusterSize);
+            cluster.forEach(coord -> {
+                Food food = new Food(coord, rand.nextInt(1, Food.MAX_FOOD_STACK_SIZE+1));
+                addElementToMap(food);
+                foodList.add(food);
+            });
+        }
+    }
+
+    /**
+     * Creates a cluster structure around the given location
+     * */
+    private ArrayList<Location> buildCluster(Location location, int clusterSize){
+        Location currentLocation = location;
+        ArrayList<Location> cluster= new ArrayList<>();
+        Random rand = new Random();
+
+        for(int i = 0; i < clusterSize; i++){
+            cluster.add(currentLocation);
+
+            Location preLocation = currentLocation;
+            do{
+                if(isLocationBorder(currentLocation)){
+                    currentLocation = preLocation;
+                }
+                int x = currentLocation.getXCoordinate();
+                int y = currentLocation.getYCoordinate();
+
+                int offset = rand.nextInt(0,2) == 0 ? -1 : 1;
+                if(rand.nextInt(2) == 1){
+                    currentLocation = new Location(x, y + offset);
+                }else{
+                    currentLocation = new Location(x + offset, y);
+                }
+            }while(isLocationBorder(currentLocation) || cluster.contains(currentLocation));
+        }
+        return cluster;
+    }
+
+    private boolean isLocationBorder(Location location){
+        if(getField(location).isEmpty()){
+            return false;
+        }
+        return getField(location).get(0) instanceof Border;
     }
 
     private void spawnObstacle(){
