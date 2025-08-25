@@ -233,4 +233,8 @@ public class Ant extends GameElement{
     public int getCarriedFood(){
         return carriedFood;
     }
+
+    public int[] getMemory() {
+        return memory;
+    }
 }
