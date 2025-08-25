@@ -11,9 +11,9 @@ public class Ant extends GameElement{
     private static final boolean IS_ANT_STACKABLE = true;
     public static final int MAX_CARRY_CAPACITY = Settings.getAntMaxCarryCapacity();
     private static final int ANT_VIEW_DISTANCE = 1;
-    private static final int EALIEST_DEATH_AGE = Settings.getEarliestDeathAge();
+    private static final int EARLIEST_DEATH_AGE = Settings.getEarliestDeathAge();
     private static final int LATEST_DEATH_AGE = Settings.getLatestDeathAge();
-    private int calculatedDeathAge;
+    private final int calculatedDeathAge;
     private final int colonyID;
     private int age = 0;
     private final Map map;
@@ -24,7 +24,7 @@ public class Ant extends GameElement{
 
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(spawnLocation, IS_ANT_STACKABLE);
-        calculatedDeathAge = new Random().nextInt(EALIEST_DEATH_AGE, LATEST_DEATH_AGE+1);
+        calculatedDeathAge = new Random().nextInt(EARLIEST_DEATH_AGE, LATEST_DEATH_AGE+1);
         this.map = map;
         this.colonyID = colonyID;
         this.antHill = map.getAntHill(colonyID);
