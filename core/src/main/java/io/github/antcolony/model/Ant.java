@@ -21,6 +21,7 @@ public class Ant extends GameElement{
     private Direction lastMove = Direction.UP;
     private int carriedFood = 0;
     private final AntHill antHill;
+    private final int[] memory = new int[10];
 
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(spawnLocation, IS_ANT_STACKABLE);
