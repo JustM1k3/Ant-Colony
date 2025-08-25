@@ -1,6 +1,7 @@
 package io.github.antcolony.controller;
 
 import io.github.antcolony.model.Ant;
+import io.github.antcolony.model.AntQueen;
 import io.github.antcolony.model.Direction;
 import io.github.antcolony.model.GameElement;
 
@@ -11,15 +12,15 @@ import java.util.Random;
 public class SoftwareAgent1 extends Hivemind{
 
 
-    public SoftwareAgent1(List<Ant> antList) {
-        super(antList);
+    public SoftwareAgent1(List<Ant> antList, AntQueen queen) {
+        super(antList,queen );
     }
 
     @Override
-    public void antBehaviour() {
+    public void antBehaviour(Ant ant) {
         Random random = new Random();
         List<Direction> directions = Arrays.asList(Direction.values());
-        ants.forEach(ant -> {
+
             // Wähle zufällige Richtung
             Direction randomDirection = directions.get(random.nextInt(directions.size()));
             //ant.getSurroundings(); //TODO fixen dass man getSur() auch nach move aufrufen kann loc der ameise wird aktualisiert, das map array jedoch noch nicht => führt dazu dass ameise nicht in der mitte der surroundings ist
@@ -50,7 +51,12 @@ public class SoftwareAgent1 extends Hivemind{
             //System.out.println("Location: x:" + ant.getLocation().getXCoordinate() +
             //    " y:" + ant.getLocation().getYCoordinate());
      */
-        });
+
+    }
+
+    @Override
+    public void queenBehaviour() {
+
     }
 
 }

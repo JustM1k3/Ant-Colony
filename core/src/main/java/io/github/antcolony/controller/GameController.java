@@ -18,8 +18,8 @@ public class GameController {
     //TODO zweiten softwareagenten machen
     public GameController(Map map){ //TODO add mapView to constructor
         this.map = map;
-        colonyOne = new SoftwareAgent1(map.getAntColonyA());
-        colonyTwo = new SoftwareAgent2(map.getAntColonyB());
+        colonyOne = new SoftwareAgent1(map.getAntColonyA(), map.getAntHill(0).getAntQueen());
+        colonyTwo = new SoftwareAgent2(map.getAntColonyB(), map.getAntHill(1).getAntQueen());
     }
 
     public void executeNextRound(){
