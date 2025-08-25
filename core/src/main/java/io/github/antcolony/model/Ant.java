@@ -176,6 +176,35 @@ public class Ant extends GameElement{
         }
     }
 
+    public void moveToward(Location destination) {
+        Location currentLocation = this.getLocation();
+
+        boolean needsXMove = currentLocation.getXCoordinate() != destination.getXCoordinate();
+        boolean needsYMove = currentLocation.getYCoordinate() != destination.getYCoordinate();
+        Direction xDirection = null;
+        Direction yDirection = null;
+
+        if (needsYMove) {
+            yDirection = (currentLocation.getYCoordinate() > destination.getYCoordinate()) ? Direction.DOWN : Direction.UP;
+        }
+
+        if (needsXMove) {
+            xDirection = (currentLocation.getXCoordinate() > destination.getXCoordinate()) ? Direction.LEFT : Direction.RIGHT;
+        }
+
+        if (needsXMove && needsYMove) {
+            if (new Random().nextInt(2) == 0) {
+                moveInDirection(xDirection);
+            } else {
+                moveInDirection(yDirection);
+            }
+        } else if (needsXMove) {
+            moveInDirection(xDirection);
+        } else if (needsYMove) {
+            moveInDirection(yDirection);
+        }
+    }
+
     public int getAge() {
         return age;
     }

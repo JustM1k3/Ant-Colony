@@ -29,7 +29,6 @@ public class SoftwareAgent1 extends Hivemind{
             try{
                 ant.createNewPheromoneTrace(12);
             }catch (Exception e){
-
             }
             /*ant.addPheromone(12);
             List<GameElement>[][] surroundings = ant.getSurroundings();
