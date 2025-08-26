@@ -21,7 +21,8 @@ public class Ant extends GameElement{
     private Direction lastMove = Direction.UP;
     private int carriedFood = 0;
     private final AntHill antHill;
-    private final int[] memory = new int[10];
+    private final int[] antMemory = new int[10];
+    private final Random random = new Random();
 
     public Ant(Location spawnLocation, Map map, int colonyID){
         super(spawnLocation, IS_ANT_STACKABLE);
@@ -127,6 +128,15 @@ public class Ant extends GameElement{
         map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId));
     }
 
+    public int createNewPheromoneTrace(){
+        int traceId = random.nextInt(10000);
+        while(map.getPheromoneTraces().containsKey(traceId)){
+            traceId = random.nextInt(10000);
+        }
+        map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId));
+        return traceId;
+    }
+
     public void addPheromone(int traceId) throws TraceDoesNotExistException{
         if(!map.getPheromoneTraces().containsKey(traceId)){
             throw new TraceDoesNotExistException();
@@ -156,14 +166,14 @@ public class Ant extends GameElement{
         return surroundings;
     }
 
-    public int pickUpFood(Food food) throws OutOfReachException {
+    public int pickUpFood(Food food){
         if(getLocation().getDistance(food.getLocation()) == 0){
             int remainingCapacity = MAX_CARRY_CAPACITY - carriedFood;
             int takeOutAmount = food.reduceFood(remainingCapacity);
             carriedFood += takeOutAmount;
             return takeOutAmount;
         }else{
-            throw new OutOfReachException();
+            return 0;
         }
     }
 
@@ -234,7 +244,11 @@ public class Ant extends GameElement{
         return carriedFood;
     }
 
+    public Location getAntHillLocation() {
+        return antHill.getLocation();
+    }
+
     public int[] getMemory() {
-        return memory;
+        return antMemory;
     }
 }

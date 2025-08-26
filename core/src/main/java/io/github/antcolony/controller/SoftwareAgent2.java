@@ -1,8 +1,9 @@
 package io.github.antcolony.controller;
 
-import io.github.antcolony.model.Ant;
-import io.github.antcolony.model.AntQueen;
-import io.github.antcolony.model.Direction;
+import io.github.antcolony.exceptions.OutOfReachException;
+import io.github.antcolony.exceptions.TraceAlreadyExistsException;
+import io.github.antcolony.model.*;
+
 import java.util.List;
 import java.util.Random;
 
@@ -15,18 +16,77 @@ public class SoftwareAgent2 extends Hivemind{
     }
 
     public enum memory {
-        INIT, SCOUTING, CARRYING_BACK
+        INIT, SCOUTING, CARRY_BACK, AT_BORDER, SEES_FOOD, FOLLOW_PHEROMONE, CREATE_TRACE
     }
 
     @Override
     public void antBehaviour(Ant ant) {
-        if(ant.getMemory()[0] == memory.INIT.ordinal()){
-            ant.getMemory()[0] = memory.SCOUTING.ordinal();
-            int scoutingDirection = random.nextInt(4);
-            ant.getMemory()[1] = scoutingDirection;
-        }
-        if(ant.getMemory()[0] == memory.SCOUTING.ordinal()){
-            ant.moveInDirection(Direction.values()[ant.getMemory()[1]]);
+        switch (memory.values()[ant.getMemory()[0]]){
+            case INIT:
+                ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                int scoutingDirection = random.nextInt(4);
+                ant.getMemory()[1] = scoutingDirection;
+                break;
+            case SCOUTING:
+                int spread = random.nextInt(100);
+                //spread ants out
+                if(spread < 80) {
+                    ant.moveInDirection(Direction.values()[ant.getMemory()[1]]);
+                } else{
+                    ant.moveInDirection(Direction.values()[random.nextInt(Direction.values().length)]);
+                }
+                //set behaviour to border behaviour
+                if(!ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).isEmpty()) {
+                    if (ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).get(0) instanceof Border) {
+                        ant.getMemory()[0] = memory.AT_BORDER.ordinal();
+                    }
+                }
+                //ant sees food
+                for(int i = 0; i < ant.getSurroundings().length; i++){
+                    for(int j = 0; j < ant.getSurroundings().length; j++){
+                        if(!ant.getSurroundings()[i][j].isEmpty()){
+                            if(ant.getSurroundings()[i][j].get(0) instanceof Food){
+                                ant.getMemory()[0] = memory.SEES_FOOD.ordinal();
+                            }
+                        }
+                    }
+                }
+            break;
+            case AT_BORDER:
+                int newScoutingDirection = random.nextInt(4);
+                ant.getMemory()[1] = newScoutingDirection;
+                ant.getMemory()[0] = memory.SCOUTING.ordinal();
+            break;
+            case SEES_FOOD:
+                for(int i = 0; i < ant.getSurroundings().length; i++){
+                    for(int j = 0; j < ant.getSurroundings().length; j++){
+                        if(!ant.getSurroundings()[i][j].isEmpty()){
+                            if(ant.getSurroundings()[i][j].get(0) instanceof Food){
+                                Food food = (Food) ant.getSurroundings()[i][j].get(0);
+                                Location foodLocation = new Location(food.getLocation());
+                                ant.moveToward(foodLocation);
+                                ant.pickUpFood(food);
+                                ant.getMemory()[0] = memory.CREATE_TRACE.ordinal();
+                                return;
+                            }
+                        }
+                    }
+                }
+                ant.getMemory()[0] = memory.SCOUTING.ordinal();
+            break;
+            case CREATE_TRACE:
+                int traceId = ant.createNewPheromoneTrace();
+                ant.getMemory()[2] = traceId;
+                ant.addPheromone(traceId);
+                ant.getMemory()[0] = memory.CARRY_BACK.ordinal();
+                ant.moveToward(ant.getAntHillLocation());
+                break;
+            case CARRY_BACK:
+                ant.addPheromone(ant.getMemory()[2]);
+                ant.moveToward(ant.getAntHillLocation());
+            break;
+            default:
+                break;
         }
     }
 
