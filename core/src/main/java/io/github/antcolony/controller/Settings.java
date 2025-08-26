@@ -22,7 +22,7 @@ public class Settings {
                 antMaxCarryCapacity = 10;
                 anthillFoodStartAmount = 100;
                 earliestDeathAge = 100;
-                latestDeathAge = 125;
+                latestDeathAge = 300;
                 antQueenFoodPerEgg = 30;
                 queenMaxHP = 100;
                 queenDamagePerRound = 3;
@@ -30,8 +30,8 @@ public class Settings {
                 break;
             case MEDIUM:
                 antMaxCarryCapacity = 15;
-                earliestDeathAge = 150;
-                latestDeathAge = 175;
+                earliestDeathAge = 200;
+                latestDeathAge = 400;
                 anthillFoodStartAmount = 200;
                 antQueenFoodPerEgg = 25;
                 queenMaxHP = 150;
@@ -40,8 +40,8 @@ public class Settings {
                 break;
             default:
                 antMaxCarryCapacity = 20;
-                earliestDeathAge = 175;
-                latestDeathAge = 200;
+                earliestDeathAge = 300;
+                latestDeathAge = 500;
                 anthillFoodStartAmount = 300;
                 antQueenFoodPerEgg = 20;
                 queenMaxHP = 200;
