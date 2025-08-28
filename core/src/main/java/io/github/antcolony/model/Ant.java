@@ -177,13 +177,13 @@ public class Ant extends GameElement{
         }
     }
 
-    public void depositFood() throws OutOfReachException{
+    public boolean depositFood(){
         if(getLocation().getDistance(antHill.getLocation()) == 0){
             antHill.depositFood(carriedFood);
             carriedFood = 0;
-            return;
+            return true;
         }else{
-           throw new OutOfReachException();
+           return false;
         }
     }
 
