@@ -34,7 +34,7 @@ public class StartScreen implements Screen {
             //TODO hier an startGame die ausgewählte Difficulty übergeben
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.startGame(Settings.Difficulty.EASY);
+                game.startGame(Settings.Difficulty.EASY, Settings.Speed.NORMAL);
             }
         });
 
