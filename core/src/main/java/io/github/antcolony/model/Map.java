@@ -282,9 +282,9 @@ public class Map {
     }
 
     public void starveAntQueens(){
-        System.out.println("A:"+antHillA.getAntQueen().getHealth() + "Size:"+antColonyA.size());
+        System.out.println("A:"+antHillA.getAntQueen().getHealth() + " Size:"+antColonyA.size());
 
-        System.out.println("B:"+antHillB.getAntQueen().getHealth() + "Size:"+antColonyB.size());
+        System.out.println("B:"+antHillB.getAntQueen().getHealth() + " Size:"+antColonyB.size());
         antHillA.getAntQueen().starve();
         antHillB.getAntQueen().starve();
     }

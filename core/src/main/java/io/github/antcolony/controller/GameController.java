@@ -15,7 +15,6 @@ public class GameController {
     private final Hivemind colonyTwo;
     private MapView mapView;
 
-    //TODO zweiten softwareagenten machen
     public GameController(Map map){ //TODO add mapView to constructor
         this.map = map;
         colonyOne = new SoftwareAgent1(map.getAntColonyA(), map.getAntHill(0).getAntQueen());
@@ -35,7 +34,7 @@ public class GameController {
         map.starveAntQueens();
         map.cleanupTask();
     }
-
+    //TODO coolere gameOVer logik
     private void checkGameState(){
         if(currentRound == MAX_ROUND_COUNT){
             gameOver = true;
