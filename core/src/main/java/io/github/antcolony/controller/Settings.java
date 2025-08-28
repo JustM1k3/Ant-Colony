@@ -34,7 +34,7 @@ public class Settings {
                 latestDeathAge = 400;
                 anthillFoodStartAmount = 200;
                 antQueenFoodPerEgg = 25;
-                queenMaxHP = 150;
+                queenMaxHP = 200;
                 queenDamagePerRound = 2;
                 eggHatchTime = 15;
                 break;
@@ -44,7 +44,7 @@ public class Settings {
                 latestDeathAge = 500;
                 anthillFoodStartAmount = 300;
                 antQueenFoodPerEgg = 20;
-                queenMaxHP = 200;
+                queenMaxHP = 300;
                 queenDamagePerRound = 1;
                 eggHatchTime = 10;
                 break;

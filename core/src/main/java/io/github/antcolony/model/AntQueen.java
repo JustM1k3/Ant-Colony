@@ -8,7 +8,7 @@ import io.github.antcolony.controller.Settings;
  * */
 public class AntQueen {
     private static final int FOOD_PER_EGG = Settings.getAntQueenFoodPerEgg();
-    private static final int QUEEN_MAX_HP = Settings.getQueenMaxHP();
+    public static final int QUEEN_MAX_HP = Settings.getQueenMaxHP();
     private static final int DAMAGE_PER_ROUND = Settings.getQueenDamagePerRound();
     private int health = QUEEN_MAX_HP;
     private final AntHill antHill;

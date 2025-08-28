@@ -269,13 +269,22 @@ public class Map {
             Ant ant = iterator.next();
             ant.setAge(ant.getAge()+1);
             if(ant.getAge() >= ant.getCalculatedDeathAge()){
-                getField(ant.getLocation()).remove(ant);
+                //getField(ant.getLocation()).remove(ant);
+                int colonyId = ant.getColonyID();
+                if(colonyId == 0){
+                    antColonyA.remove(ant);
+                }else{
+                    antColonyB.remove(ant);
+                }
                 iterator.remove();
             }
         }
     }
 
     public void starveAntQueens(){
+        System.out.println("A:"+antHillA.getAntQueen().getHealth() + "Size:"+antColonyA.size());
+
+        System.out.println("B:"+antHillB.getAntQueen().getHealth() + "Size:"+antColonyB.size());
         antHillA.getAntQueen().starve();
         antHillB.getAntQueen().starve();
     }

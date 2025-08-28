@@ -40,9 +40,9 @@ public class GameController {
         if(currentRound == MAX_ROUND_COUNT){
             gameOver = true;
         }
-        if(map.getAntHill(0).getAntQueen().getHealth() == 0 ||
-            map.getAntHill(1).getAntQueen().getHealth() == 0){
-            gameOver = true;
+        if((map.getAntHill(0).getAntQueen().getHealth() == 0) ||
+            (map.getAntHill(1).getAntQueen().getHealth() == 0)){
+            //gameOver = true;
         }
     }
 

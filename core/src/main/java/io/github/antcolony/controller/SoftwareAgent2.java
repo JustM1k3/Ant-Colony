@@ -4,9 +4,7 @@ import io.github.antcolony.exceptions.OutOfReachException;
 import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.model.*;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 
 public class SoftwareAgent2 extends Hivemind{
@@ -33,8 +31,9 @@ public class SoftwareAgent2 extends Hivemind{
                 //spread ants out
                 if(spread < 80) {
                     ant.moveInDirection(Direction.values()[ant.getMemory()[1]]);
+                    moveInRandomDirection(ant);
                 } else{
-                    ant.moveInDirection(Direction.values()[random.nextInt(Direction.values().length)]);
+                    moveInRandomDirection(ant);
                 }
                 //set behaviour to border behaviour
                 if(!ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).isEmpty()) {
@@ -43,17 +42,14 @@ public class SoftwareAgent2 extends Hivemind{
                     }
                 }
                 //ant sees food
-                for(int i = 0; i < ant.getSurroundings().length; i++){
-                    for(int j = 0; j < ant.getSurroundings().length; j++){
-                        if(!ant.getSurroundings()[i][j].isEmpty()){
-                            if(ant.getSurroundings()[i][j].get(0) instanceof Food){
-                                ant.getMemory()[0] = memory.SEES_FOOD.ordinal();
-                                return;
-                            }
+                if (doesAntSeeFood(ant)) return;
+                for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
+                    for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
+                        if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
+                            ant.getMemory()[0] = memory.FOLLOW_PHEROMONE.ordinal();
                         }
                     }
                 }
-
             break;
             case AT_BORDER:
                 int newScoutingDirection = random.nextInt(4);
@@ -68,6 +64,7 @@ public class SoftwareAgent2 extends Hivemind{
                                 Food food = (Food) ant.getSurroundings()[i][j].get(0);
                                 Location foodLocation = new Location(food.getLocation());
                                 ant.moveToward(foodLocation);
+                                moveInRandomDirection(ant);
                                 ant.pickUpFood(food);
                                 ant.getMemory()[0] = memory.CREATE_TRACE.ordinal();
                                 return;
@@ -83,10 +80,12 @@ public class SoftwareAgent2 extends Hivemind{
                 ant.addPheromone(traceId);
                 ant.getMemory()[0] = memory.CARRY_BACK.ordinal();
                 ant.moveToward(ant.getAntHillLocation());
+                moveInRandomDirection(ant);
                 break;
             case CARRY_BACK:
                 ant.addPheromone(ant.getMemory()[2]);
                 ant.moveToward(ant.getAntHillLocation());
+                moveInRandomDirection(ant);
                 //is ant at antHill?
                 for(int i = 0; i < ant.getSurroundings().length; i++){
                     for(int j = 0; j < ant.getSurroundings().length; j++){
@@ -100,15 +99,57 @@ public class SoftwareAgent2 extends Hivemind{
                     }
                 }
             break;
+            case FOLLOW_PHEROMONE:
+                if (doesAntSeeFood(ant)) return;
+                LinkedList<Pheromone> closePheromones = new LinkedList<>();
+                for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
+                    for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
+                        if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
+                            closePheromones.add(ant.getSurroundingPheromones()[i][j].get(0));
+                        }
+                    }
+                }
+                if(closePheromones.isEmpty()){
+                    ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                }
+                closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getAntHillLocation())));
+                Pheromone farthestPheromone = closePheromones.getLast();
+                if(farthestPheromone.getLocation().getDistance(ant.getAntHillLocation()) <= ant.getLocation().getDistance(ant.getAntHillLocation())){
+                     ant.getMemory()[1] = random.nextInt(Direction.values().length);
+                     ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                    return;
+                }
+                ant.moveToward(farthestPheromone.getLocation());
+                moveInRandomDirection(ant);
+                break;
             default:
                 break;
         }
     }
-
     @Override
     public void queenBehaviour(AntQueen queen) {
-
+        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.7){
+            queen.produceEggs(1);
+        }else{
+            queen.eat(10);
+        }
     }
 
+    private boolean doesAntSeeFood(Ant ant) {
+        for(int i = 0; i < ant.getSurroundings().length; i++){
+            for(int j = 0; j < ant.getSurroundings().length; j++){
+                if(!ant.getSurroundings()[i][j].isEmpty()){
+                    if(ant.getSurroundings()[i][j].get(0) instanceof Food){
+                        ant.getMemory()[0] = memory.SEES_FOOD.ordinal();
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    private void moveInRandomDirection(Ant ant){
+        ant.moveInDirection(Direction.values()[random.nextInt(Direction.values().length)]);
+    }
 }
 
