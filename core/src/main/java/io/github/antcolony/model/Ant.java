@@ -220,7 +220,7 @@ public class Ant extends GameElement{
         return age;
     }
 
-    public void setAge(int age) {
+    protected void setAge(int age) {
         this.age = age;
     }
 

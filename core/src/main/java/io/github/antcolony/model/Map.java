@@ -275,6 +275,11 @@ public class Map {
         }
     }
 
+    public void starveAntQueens(){
+        antHillA.getAntQueen().starve();
+        antHillB.getAntQueen().starve();
+    }
+
     public void updatePheromones(){
         pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
     }

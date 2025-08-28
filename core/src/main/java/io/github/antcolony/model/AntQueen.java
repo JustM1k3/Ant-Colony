@@ -34,7 +34,7 @@ public class AntQueen {
         return foodUsed;
     }
 
-    private void starve(){
+    protected void starve(){
         health -= DAMAGE_PER_ROUND;
     }
 
@@ -60,5 +60,8 @@ public class AntQueen {
 
     public int getHealth() {
         return health;
+    }
+    public int getFoodInHill(){
+        return antHill.getFoodStore();
     }
 }

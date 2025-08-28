@@ -32,6 +32,7 @@ public class GameController {
         currentRound++;
         checkGameState();
         map.ageAnts();
+        map.starveAntQueens();
         map.cleanupTask();
     }
 
