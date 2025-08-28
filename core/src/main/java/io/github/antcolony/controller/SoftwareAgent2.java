@@ -111,6 +111,7 @@ public class SoftwareAgent2 extends Hivemind{
                 }
                 if(closePheromones.isEmpty()){
                     ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                    return;
                 }
                 closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getAntHillLocation())));
                 Pheromone farthestPheromone = closePheromones.getLast();
