@@ -17,9 +17,9 @@ public abstract class Hivemind {
 
     public final void executeBehaviour() {
         ants.forEach(this::antBehaviour);
-        queenBehaviour();
+        queenBehaviour(queen);
     }
 
     public abstract void antBehaviour(Ant ant);
-    public abstract void queenBehaviour();
+    public abstract void queenBehaviour(AntQueen antQueen);
 }

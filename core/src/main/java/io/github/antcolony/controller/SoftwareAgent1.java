@@ -55,7 +55,7 @@ public class SoftwareAgent1 extends Hivemind{
     }
 
     @Override
-    public void queenBehaviour() {
+    public void queenBehaviour(AntQueen queen) {
 
     }
 

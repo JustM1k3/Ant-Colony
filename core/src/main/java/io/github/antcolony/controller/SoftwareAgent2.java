@@ -4,6 +4,7 @@ import io.github.antcolony.exceptions.OutOfReachException;
 import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.model.*;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -47,10 +48,12 @@ public class SoftwareAgent2 extends Hivemind{
                         if(!ant.getSurroundings()[i][j].isEmpty()){
                             if(ant.getSurroundings()[i][j].get(0) instanceof Food){
                                 ant.getMemory()[0] = memory.SEES_FOOD.ordinal();
+                                return;
                             }
                         }
                     }
                 }
+
             break;
             case AT_BORDER:
                 int newScoutingDirection = random.nextInt(4);
@@ -84,6 +87,18 @@ public class SoftwareAgent2 extends Hivemind{
             case CARRY_BACK:
                 ant.addPheromone(ant.getMemory()[2]);
                 ant.moveToward(ant.getAntHillLocation());
+                //is ant at antHill?
+                for(int i = 0; i < ant.getSurroundings().length; i++){
+                    for(int j = 0; j < ant.getSurroundings().length; j++){
+                        if(!ant.getSurroundings()[i][j].isEmpty()){
+                            if(ant.getSurroundings()[i][j].get(0) instanceof AntHill){
+                                if(ant.depositFood()){
+                                    ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                                }
+                            }
+                        }
+                    }
+                }
             break;
             default:
                 break;
@@ -91,7 +106,7 @@ public class SoftwareAgent2 extends Hivemind{
     }
 
     @Override
-    public void queenBehaviour() {
+    public void queenBehaviour(AntQueen queen) {
 
     }
 
