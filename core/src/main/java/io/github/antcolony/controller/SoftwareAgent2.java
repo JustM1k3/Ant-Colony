@@ -1,9 +1,6 @@
 package io.github.antcolony.controller;
 
-import io.github.antcolony.exceptions.OutOfReachException;
-import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.model.*;
-
 import java.util.*;
 
 
@@ -47,6 +44,7 @@ public class SoftwareAgent2 extends Hivemind{
                     for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
                         if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
                             ant.getMemory()[0] = memory.FOLLOW_PHEROMONE.ordinal();
+                            return;
                         }
                     }
                 }
@@ -92,7 +90,7 @@ public class SoftwareAgent2 extends Hivemind{
                         if(!ant.getSurroundings()[i][j].isEmpty()){
                             if(ant.getSurroundings()[i][j].get(0) instanceof AntHill){
                                 if(ant.depositFood()){
-                                    ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                                    ant.getMemory()[0] = memory.INIT.ordinal();
                                 }
                             }
                         }
