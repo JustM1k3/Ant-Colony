@@ -20,7 +20,7 @@ public class MainGame extends Game {
         Settings.setDifficulty(difficulty);
         Settings.setGameSpeed(gameSpeed);
 
-        Map model = new Map(200, 200, false);
+        Map model = new Map(300, 300, false);
         GameController controller = new GameController(model);
         MapView view = new MapView(model);
 

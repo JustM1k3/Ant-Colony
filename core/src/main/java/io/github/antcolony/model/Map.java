@@ -109,10 +109,10 @@ public class Map {
     //TODO Wenn zwei Cluster nah beieinander Spawnen, kann es dazu kommen, dass zwei Food Elemente auf einem Feld sind.
     // Sollen diese dann zu einem gemerged werden, oder soll das unterbunden werden damit quasi ein größerer Cluster entsteht?
     private void spawnFood(){
-        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 10.0);
+        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 25.0);
 
         for(int i = 0; i < randomClusterSpots; i++){
-            int clusterSize = new Random().nextInt(0, X_MAP_SIZE/10 + 1);
+            int clusterSize = new Random().nextInt(0, X_MAP_SIZE + 1);
             Random rand = new Random();
             Location clusterLocation = new Location(rand.nextInt(1,X_MAP_SIZE-1), rand.nextInt(1,Y_MAP_SIZE-1));
             ArrayList<Location> cluster = buildCluster(clusterLocation, clusterSize);
