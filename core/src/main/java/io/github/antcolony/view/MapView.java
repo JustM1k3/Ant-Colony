@@ -26,6 +26,8 @@ public class MapView{
     private final Texture backgroundTexture = new Texture(Gdx.files.internal("ui/MapTextures/background.png"));
     private final Texture ant1Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant1.png"));
     private final Texture ant2Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant2.png"));
+    private final Texture pheromone1Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant1Pheromone.png"));
+    private final Texture pheromone2Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant2Pheromone.png"));
     private final Texture foodTexture = new Texture(Gdx.files.internal("ui/MapTextures/food.png"));
     private final Texture obstacleTexture = new Texture(Gdx.files.internal("ui/MapTextures/obstacle.png"));
     private final Texture borderTexture = new Texture(Gdx.files.internal("ui/MapTextures/border.png"));
@@ -34,14 +36,19 @@ public class MapView{
     private final Map gameMap;
     TiledMapTileLayer backgroundLayer;
     TiledMapTileLayer foodLayer;
+    TiledMapTileLayer pheromoneLayer;
     TiledMapTileLayer antLayer;
     TiledMapTileLayer obstacleLayer;
     TextureRegion backgroundRegion = new TextureRegion(backgroundTexture);
     StaticTiledMapTile backgroundTile = new StaticTiledMapTile(backgroundRegion);
     TextureRegion ant1Region = new TextureRegion(ant1Texture);
     StaticTiledMapTile ant1Tile = new StaticTiledMapTile(ant1Region);
+    TextureRegion pheromone1Region = new TextureRegion(pheromone1Texture);
+    StaticTiledMapTile pheromone1Tile = new StaticTiledMapTile(pheromone1Region);
     TextureRegion ant2Region = new TextureRegion(ant2Texture);
     StaticTiledMapTile ant2Tile = new StaticTiledMapTile(ant2Region);
+    TextureRegion pheromone2Region = new TextureRegion(pheromone2Texture);
+    StaticTiledMapTile pheromone2Tile = new StaticTiledMapTile(pheromone2Region);
     TextureRegion foodRegion = new TextureRegion(foodTexture);
     StaticTiledMapTile foodTile = new StaticTiledMapTile(foodRegion);
 
@@ -75,6 +82,7 @@ public class MapView{
         map = new TiledMap();
         backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
         foodLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
+        pheromoneLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
         antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
         obstacleLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
 
@@ -114,12 +122,24 @@ public class MapView{
                         antHillCell.setTile(antHillTile);
                         obstacleLayer.setCell(x, y, antHillCell);
                     }
+                    if(element instanceof Pheromone){
+                        Pheromone pheromone = (Pheromone) element;
+                        TiledMapTileLayer.Cell pheromoneCell = new TiledMapTileLayer.Cell();
+
+                        if(pheromone.getColonyID() == 0){
+                            pheromoneCell.setTile(pheromone1Tile);
+                        }else{
+                            pheromoneCell.setTile(pheromone2Tile);
+                        }
+                        pheromoneLayer.setCell(x, y, pheromoneCell);
+                    }
                 }
             }
         }
 
         map.getLayers().add(backgroundLayer);
         map.getLayers().add(foodLayer);
+        map.getLayers().add(pheromoneLayer);
         map.getLayers().add(antLayer);
         map.getLayers().add(obstacleLayer);
         renderer = new OrthogonalTiledMapRenderer(map);
@@ -129,6 +149,7 @@ public class MapView{
         // Entferne den alten Ameisenlayer (immer Layer 2)
         map.getLayers().remove(antLayer);
         map.getLayers().remove(foodLayer);
+        map.getLayers().remove(pheromoneLayer);
 
         antLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
         foodLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
@@ -143,32 +164,28 @@ public class MapView{
                         }else{
                             antCell.setTile(ant2Tile);
                         }
-                        switch (((Ant) element).getLastMove()){
-                            case UP:
-                                antCell.setRotation(0);
-                                break;
-                            case RIGHT:
-                                antCell.setRotation(3);
-                                break;
-                            case LEFT:
-                                antCell.setRotation(1);
-                                break;
-                            case DOWN:
-                                antCell.setRotation(2);
-                                break;
-                        }
                         antLayer.setCell(x, y, antCell);
-                    }
-                    if(element instanceof Food){
+                    }else if(element instanceof Food){
                         TiledMapTileLayer.Cell foodCell = new TiledMapTileLayer.Cell();
                         foodCell.setTile(foodTile);
                         foodLayer.setCell(x, y, foodCell);
+                    }else if(element instanceof Pheromone){
+                        Pheromone pheromone = (Pheromone) element;
+                        TiledMapTileLayer.Cell pheromoneCell = new TiledMapTileLayer.Cell();
+
+                        if(pheromone.getColonyID() == 0){
+                            pheromoneCell.setTile(pheromone1Tile);
+                        }else{
+                            pheromoneCell.setTile(pheromone2Tile);
+                        }
+                        pheromoneLayer.setCell(x, y, pheromoneCell);
                     }
                 }
             }
         }
 
         map.getLayers().add(foodLayer);
+        map.getLayers().add(pheromoneLayer);
         map.getLayers().add(antLayer);
     }
     public void render() {
