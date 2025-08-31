@@ -18,6 +18,7 @@ public class Map {
     private static final int COLONY_B_ID = 1;
     private AntHill antHillA;
     private AntHill antHillB;
+    private Random random = new Random();
 
 
 
@@ -108,10 +109,10 @@ public class Map {
     //TODO Wenn zwei Cluster nah beieinander Spawnen, kann es dazu kommen, dass zwei Food Elemente auf einem Feld sind.
     // Sollen diese dann zu einem gemerged werden, oder soll das unterbunden werden damit quasi ein größerer Cluster entsteht?
     private void spawnFood(){
-        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 10.0);
+        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 25.0);
 
         for(int i = 0; i < randomClusterSpots; i++){
-            int clusterSize = new Random().nextInt(0, X_MAP_SIZE/10 + 1);
+            int clusterSize = new Random().nextInt(0, X_MAP_SIZE + 1);
             Random rand = new Random();
             Location clusterLocation = new Location(rand.nextInt(1,X_MAP_SIZE-1), rand.nextInt(1,Y_MAP_SIZE-1));
             ArrayList<Location> cluster = buildCluster(clusterLocation, clusterSize);
@@ -126,7 +127,7 @@ public class Map {
     /**
      * Creates a cluster structure around the given location
      * */
-    private ArrayList<Location> buildCluster(Location location, int clusterSize){
+    private ArrayList<Location> buildCluster2(Location location, int clusterSize){
         Location currentLocation = location;
         ArrayList<Location> cluster= new ArrayList<>();
         Random rand = new Random();
@@ -149,6 +150,65 @@ public class Map {
                     currentLocation = new Location(x + offset, y);
                 }
             }while(isLocationBorder(currentLocation) || cluster.contains(currentLocation));
+        }
+        return cluster;
+    }
+
+    /**
+     * Creates a compact cluster structure around the given location using a growth-based approach.
+     * The cluster size determines the total number of locations in the cluster.
+     */
+    private ArrayList<Location> buildCluster(Location location, int clusterSize) {
+        ArrayList<Location> cluster = new ArrayList<>();
+        Set<Location> clusterSet = new HashSet<>();
+
+        // Add the initial location to the cluster
+        if (!isLocationBorder(location)) {
+            cluster.add(location);
+            clusterSet.add(location);
+        }
+
+        // Keep track of potential locations to expand from
+        ArrayList<Location> candidates = new ArrayList<>();
+        if (cluster.size() > 0) {
+            candidates.add(location);
+        }
+
+        // Continue adding locations until the desired size is reached or no more candidates are available
+        while (cluster.size() < clusterSize && !candidates.isEmpty()) {
+            // Pick a random location from the current candidates to expand from
+            Location currentLocation = candidates.remove(random.nextInt(candidates.size()));
+            int x = currentLocation.getXCoordinate();
+            int y = currentLocation.getYCoordinate();
+
+            // Check the four cardinal neighbors (up, down, left, right)
+            Location[] neighbors = {
+                new Location(x + 1, y),
+                new Location(x - 1, y),
+                new Location(x, y + 1),
+                new Location(x, y - 1)
+            };
+
+            // Shuffle the neighbors to add some randomness to the cluster shape
+            List<Location> neighborList = Arrays.asList(neighbors);
+            Collections.shuffle(neighborList);
+
+            for (Location neighbor : neighborList) {
+                // Check if the neighbor is a valid location and not already in the cluster
+                if (neighbor.getXCoordinate() > 0 && neighbor.getXCoordinate() < X_MAP_SIZE - 1 &&
+                    neighbor.getYCoordinate() > 0 && neighbor.getYCoordinate() < Y_MAP_SIZE - 1 &&
+                    !isLocationBorder(neighbor) && !clusterSet.contains(neighbor)
+                ) {
+                    cluster.add(neighbor);
+                    clusterSet.add(neighbor);
+                    candidates.add(neighbor); // Add the new location as a candidate for further expansion
+
+                    // If the cluster is now the correct size, we are done
+                    if (cluster.size() >= clusterSize) {
+                        break;
+                    }
+                }
+            }
         }
         return cluster;
     }
@@ -269,10 +329,24 @@ public class Map {
             Ant ant = iterator.next();
             ant.setAge(ant.getAge()+1);
             if(ant.getAge() >= ant.getCalculatedDeathAge()){
-                getField(ant.getLocation()).remove(ant);
+                //getField(ant.getLocation()).remove(ant);
+                int colonyId = ant.getColonyID();
+                if(colonyId == 0){
+                    antColonyA.remove(ant);
+                }else{
+                    antColonyB.remove(ant);
+                }
                 iterator.remove();
             }
         }
+    }
+
+    public void starveAntQueens(){
+        System.out.println("A:"+antHillA.getAntQueen().getHealth() + " Size:"+antColonyA.size());
+
+        System.out.println("B:"+antHillB.getAntQueen().getHealth() + " Size:"+antColonyB.size());
+        antHillA.getAntQueen().starve();
+        antHillB.getAntQueen().starve();
     }
 
     public void updatePheromones(){

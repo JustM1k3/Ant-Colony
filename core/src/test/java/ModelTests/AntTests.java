@@ -112,7 +112,7 @@ public class AntTests {
         assertEquals(ant.pickUpFood(foodClose), 10);
 
         //food out of range
-        assertThrows(OutOfReachException.class, () -> ant.pickUpFood(foodFar));
+        assertEquals(ant.pickUpFood(foodFar), 0);
     }
 
     @Test

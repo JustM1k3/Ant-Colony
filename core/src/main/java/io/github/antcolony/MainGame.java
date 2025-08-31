@@ -15,11 +15,12 @@ public class MainGame extends Game {
         setScreen(new StartScreen(this));
     }
 
-    public void startGame(Settings.Difficulty difficulty) {
+    public void startGame(Settings.Difficulty difficulty, Settings.Speed gameSpeed) {
 
         Settings.setDifficulty(difficulty);
+        Settings.setGameSpeed(gameSpeed);
 
-        Map model = new Map(200, 200, false);
+        Map model = new Map(300, 300, false);
         GameController controller = new GameController(model);
         MapView view = new MapView(model);
 
