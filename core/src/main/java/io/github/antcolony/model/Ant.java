@@ -4,6 +4,7 @@ import io.github.antcolony.controller.Settings;
 import io.github.antcolony.exceptions.*;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
@@ -133,13 +134,19 @@ public class Ant extends GameElement{
         while(map.getPheromoneTraces().containsKey(traceId)){
             traceId = random.nextInt(10000);
         }
-        map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId));
+        map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId, colonyID));
         return traceId;
     }
 
     public void addPheromone(int traceId) throws TraceDoesNotExistException{
         if(!map.getPheromoneTraces().containsKey(traceId)){
             throw new TraceDoesNotExistException();
+        }
+        for (Pheromone currPheromone : map.getPheromones(getLocation())) {
+            if (currPheromone.getPheromoneTraceId() == traceId) {
+                currPheromone.resetIntensity();
+                return;
+            }
         }
         Pheromone pheromone = new Pheromone(this.getLocation(), traceId, colonyID);
         map.getPheromoneTraces().put(traceId, pheromone);

@@ -170,12 +170,12 @@ public class SoftwareAgent1 extends Hivemind{
             Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
             ant.getMemory()[1] = reversedDirection.ordinal();
 
-            try{
-                ant.createNewPheromoneTrace(1);
-                ant.addPheromone(1);
-            }catch (TraceAlreadyExistsException e){
-                ant.addPheromone(1);
-            }
+//            try{
+//                ant.createNewPheromoneTrace(1);
+//                ant.addPheromone(1);
+//            }catch (TraceAlreadyExistsException e){
+//                ant.addPheromone(1);
+//            }
             returnBehaviour(ant);
             return;
         }
@@ -203,7 +203,7 @@ public class SoftwareAgent1 extends Hivemind{
                     scoutBehaviour(ant);
                 }
             }
-            ant.addPheromone(1);
+//            ant.addPheromone(1);
             return;
         }else{
             moveInRandomDirection(targetDirection, ant);

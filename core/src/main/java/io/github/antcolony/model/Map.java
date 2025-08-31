@@ -1,5 +1,8 @@
 package io.github.antcolony.model;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
+import org.apache.commons.collections4.MapIterator;
+import org.apache.commons.collections4.MultiValuedMap;
+import org.apache.commons.collections4.multimap.ArrayListValuedHashMap;
 
 import java.util.*;
 
@@ -13,12 +16,13 @@ public class Map {
     private final ArrayList<Ant> antColonyA = new ArrayList<>();
     private final ArrayList<Ant> antColonyB = new ArrayList<>();
     private final ArrayList<Food> foodList = new ArrayList<>();
-    private final java.util.Map<Integer, Pheromone> pheromones = new HashMap<>();
+    private final MultiValuedMap<Integer, Pheromone> pheromones = new ArrayListValuedHashMap<>();
     private static final int COLONY_A_ID = 0;
     private static final int COLONY_B_ID = 1;
     private AntHill antHillA;
     private AntHill antHillB;
-    private Random random = new Random();
+    private final Random random = new Random();
+
 
 
 
@@ -34,11 +38,7 @@ public class Map {
     }
 
     public ArrayList<GameElement> getField(Location location) throws MapOutOfBoundsException {
-        if(location.getYCoordinate() < 0 || location.getXCoordinate() < 0 ||
-            location.getYCoordinate() >= Y_MAP_SIZE || location.getXCoordinate() >= X_MAP_SIZE){
-            throw new MapOutOfBoundsException();
-        }
-        return map[location.getXCoordinate()][location.getYCoordinate()];
+        return getField(location.getXCoordinate(), location.getYCoordinate());
     }
 
     public ArrayList<GameElement> getField(int x, int y) throws MapOutOfBoundsException {
@@ -59,10 +59,14 @@ public class Map {
         return pheromones;
     }
 
+    public List<Pheromone> getPheromones(Location location) throws MapOutOfBoundsException {
+        return getPheromones(location.getXCoordinate(), location.getYCoordinate());
+    }
+
     private void initializeMap(){
         for(int i = 0; i < X_MAP_SIZE; i++){
             for(int j = 0; j < Y_MAP_SIZE; j++){
-                map[i][j] = new ArrayList<GameElement>();
+                map[i][j] = new ArrayList<>();
                 if(i == 0 || j == 0 || i == X_MAP_SIZE - 1|| j == Y_MAP_SIZE - 1){
                     map[i][j].add(new Border(new Location(i,j)));
                 }
@@ -125,36 +129,6 @@ public class Map {
     }
 
     /**
-     * Creates a cluster structure around the given location
-     * */
-    private ArrayList<Location> buildCluster2(Location location, int clusterSize){
-        Location currentLocation = location;
-        ArrayList<Location> cluster= new ArrayList<>();
-        Random rand = new Random();
-
-        for(int i = 0; i < clusterSize; i++){
-            cluster.add(currentLocation);
-
-            Location preLocation = currentLocation;
-            do{
-                if(isLocationBorder(currentLocation)){
-                    currentLocation = preLocation;
-                }
-                int x = currentLocation.getXCoordinate();
-                int y = currentLocation.getYCoordinate();
-
-                int offset = rand.nextInt(0,2) == 0 ? -1 : 1;
-                if(rand.nextInt(2) == 1){
-                    currentLocation = new Location(x, y + offset);
-                }else{
-                    currentLocation = new Location(x + offset, y);
-                }
-            }while(isLocationBorder(currentLocation) || cluster.contains(currentLocation));
-        }
-        return cluster;
-    }
-
-    /**
      * Creates a compact cluster structure around the given location using a growth-based approach.
      * The cluster size determines the total number of locations in the cluster.
      */
@@ -170,7 +144,7 @@ public class Map {
 
         // Keep track of potential locations to expand from
         ArrayList<Location> candidates = new ArrayList<>();
-        if (cluster.size() > 0) {
+        if (!cluster.isEmpty()) {
             candidates.add(location);
         }
 
@@ -342,15 +316,23 @@ public class Map {
     }
 
     public void starveAntQueens(){
-        System.out.println("A:"+antHillA.getAntQueen().getHealth() + " Size:"+antColonyA.size());
-
-        System.out.println("B:"+antHillB.getAntQueen().getHealth() + " Size:"+antColonyB.size());
+        //System.out.println("A:"+antHillA.getAntQueen().getHealth() + " Size:"+antColonyA.size());
+        //System.out.println("B:"+antHillB.getAntQueen().getHealth() + " Size:"+antColonyB.size());
         antHillA.getAntQueen().starve();
         antHillB.getAntQueen().starve();
     }
 
     public void updatePheromones(){
-        pheromones.forEach((traceId, pheromon) -> pheromon.dilute());
+        MapIterator<Integer, Pheromone> iterator = pheromones.mapIterator();
+        while(iterator.hasNext()){
+            iterator.next();
+            Pheromone currPheromone = iterator.getValue();
+            currPheromone.dilute();
+            if(currPheromone.getCurrentIntensity() <= 0){
+                removeElement(currPheromone);
+                iterator.remove();
+            }
+        }
     }
 
     public ArrayList<Ant> getAntColonyA() {
@@ -399,7 +381,12 @@ public class Map {
         }
     }
 
-    public java.util.Map<Integer, Pheromone> getPheromoneTraces(){
+    private boolean removeElement(Pheromone element){
+        return getField(element.getLocation()).remove(element);
+
+    }
+
+    public MultiValuedMap<Integer, Pheromone> getPheromoneTraces(){
         return pheromones;
     }
 

@@ -101,28 +101,23 @@ public class MapView{
                             antCell.setTile(ant2Tile);
                         }
                         antLayer.setCell(x, y, antCell);
-                    }
-                    if(element instanceof Food){
+                    }else if(element instanceof Food){
                         TiledMapTileLayer.Cell foodCell = new TiledMapTileLayer.Cell();
                         foodCell.setTile(foodTile);
                         foodLayer.setCell(x, y, foodCell);
-                    }
-                    if(element instanceof Obstacle){
+                    }else if(element instanceof Obstacle){
                         TiledMapTileLayer.Cell obstacleCell = new TiledMapTileLayer.Cell();
                         obstacleCell.setTile(obstacleTile);
                         obstacleLayer.setCell(x, y, obstacleCell);
-                    }
-                    if(element instanceof Border){
+                    }else if(element instanceof Border){
                         TiledMapTileLayer.Cell borderCell = new TiledMapTileLayer.Cell();
                         borderCell.setTile(borderTile);
                         obstacleLayer.setCell(x, y, borderCell);
-                    }
-                    if(element instanceof AntHill){
+                    }else if(element instanceof AntHill){
                         TiledMapTileLayer.Cell antHillCell = new TiledMapTileLayer.Cell();
                         antHillCell.setTile(antHillTile);
                         obstacleLayer.setCell(x, y, antHillCell);
-                    }
-                    if(element instanceof Pheromone){
+                    }else if(element instanceof Pheromone){
                         Pheromone pheromone = (Pheromone) element;
                         TiledMapTileLayer.Cell pheromoneCell = new TiledMapTileLayer.Cell();
 
@@ -153,6 +148,7 @@ public class MapView{
 
         antLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
         foodLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        pheromoneLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
 
         for (int x = 0; x < WIDTH_IN_TILES; x++) {
             for (int y = 0; y < HEIGHT_IN_TILES; y++) {

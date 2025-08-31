@@ -1,5 +1,7 @@
 package io.github.antcolony.controller;
 
+import io.github.antcolony.exceptions.TraceAlreadyExistsException;
+import io.github.antcolony.exceptions.TraceDoesNotExistException;
 import io.github.antcolony.model.*;
 import java.util.*;
 
@@ -81,7 +83,12 @@ public class SoftwareAgent2 extends Hivemind{
                 moveInRandomDirection(ant);
                 break;
             case CARRY_BACK:
-                ant.addPheromone(ant.getMemory()[2]);
+                try{
+                    ant.addPheromone(ant.getMemory()[2]);
+                }catch (TraceDoesNotExistException e){
+                    int newTraceId = ant.createNewPheromoneTrace();
+                    ant.addPheromone(newTraceId);
+                }
                 ant.moveToward(ant.getAntHillLocation());
                 moveInRandomDirection(ant);
                 //is ant at antHill?
