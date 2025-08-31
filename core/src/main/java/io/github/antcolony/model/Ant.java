@@ -124,14 +124,14 @@ public class Ant extends GameElement{
         if(map.getPheromoneTraces().containsKey(traceId)){
             throw new TraceAlreadyExistsException();
         }
-        map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId));
+        map.getPheromoneTraces().put(traceId, new Pheromone(this.getLocation(), traceId, colonyID));
     }
 
     public void addPheromone(int traceId) throws TraceDoesNotExistException{
         if(!map.getPheromoneTraces().containsKey(traceId)){
             throw new TraceDoesNotExistException();
         }
-        Pheromone pheromone = new Pheromone(this.getLocation(), traceId);
+        Pheromone pheromone = new Pheromone(this.getLocation(), traceId, colonyID);
         map.getPheromoneTraces().put(traceId, pheromone);
         map.getField(this.getLocation()).add(pheromone);
     }

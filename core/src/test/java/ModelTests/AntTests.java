@@ -62,7 +62,7 @@ public class AntTests {
     @Test
     void testGetSurroundingPheromones(){
         List<GameElement> field = map.getField(2, 2);
-        field.add(new Pheromone(new Location(2,2), 20));
+        field.add(new Pheromone(new Location(2,2), 20, 1));
 
         List<Pheromone>[][] pheromones = ant.getSurroundingPheromones();
         assertInstanceOf(Pheromone.class, pheromones[2][2].get(0));

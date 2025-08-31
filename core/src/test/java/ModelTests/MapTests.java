@@ -39,7 +39,7 @@ public class MapTests {
     @Test
     void testGetPheromones(){
         //place pheromone
-        Pheromone pheromone = new Pheromone(new Location(1,1), 22);
+        Pheromone pheromone = new Pheromone(new Location(1,1), 22, 1);
         map.getField(1,1).add(pheromone);
         //get pheromone
         assertEquals(map.getPheromones(1,1).get(0), pheromone);

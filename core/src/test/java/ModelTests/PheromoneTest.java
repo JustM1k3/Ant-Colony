@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 public class PheromoneTest {
 
-    Pheromone pheromone = new Pheromone(new Location(0,0), 20);
+    Pheromone pheromone = new Pheromone(new Location(0,0), 20, 1);
     @Test
     void testDilute(){
         pheromone.dilute();
