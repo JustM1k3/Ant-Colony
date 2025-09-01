@@ -8,12 +8,17 @@ import io.github.antcolony.model.Border;
 import io.github.antcolony.model.Direction;
 import io.github.antcolony.model.Food;
 import io.github.antcolony.model.GameElement;
+import io.github.antcolony.model.Location;
 import io.github.antcolony.model.Obstacle;
+import io.github.antcolony.model.Pheromone;
 import io.github.antcolony.model.Surrounding;
 
+import java.awt.print.PrinterJob;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class SoftwareAgent1 extends Hivemind{
 
@@ -22,18 +27,23 @@ public class SoftwareAgent1 extends Hivemind{
         super(antList,queen );
     }
     private enum Memory {
-        INIT, SCOUT, RETURN, COLLECTING, START_TRACE, SET_TRACE, FOLLOW_TRACE,
-    }
-
-    private enum Pheromones {
-
+        INIT, SCOUT, RETURN, COLLECTING
     }
 
     // Memory:
     // 0: Ant mode
     // 1: "Target" Direction
     // 2: Last Move
+    // 3: Creating TraceID
+    // 4: Following Trace -> if 0, no trace if followed
+    // 8: Last x-coord
+    // 9: Last y-coord
 
+
+
+    // Pheromones:
+    // Pheromones with the ID 1 are always "TO_HOME" Pheromones
+    // All other pheromones leads to food
     @Override
     public void antBehaviour(Ant ant) {
 
@@ -125,6 +135,35 @@ public class SoftwareAgent1 extends Hivemind{
     }
 
     private boolean executeMove(Direction direction, Ant ant){
+        ant.getMemory()[8] = ant.getLocation().getXCoordinate();
+        ant.getMemory()[9] = ant.getLocation().getYCoordinate();
+        if(ant.moveInDirection(direction)){
+            ant.getMemory()[2] = direction.ordinal();
+            return true;
+        }
+        return false;
+    }
+
+    private boolean executeMove(Location location, Ant ant){
+        Direction direction = Direction.UP;
+
+        if(location.getYCoordinate() != ant.getLocation().getYCoordinate()){
+            if(location.getYCoordinate() > ant.getLocation().getYCoordinate()){
+                direction = Direction.UP;
+            }else{
+                direction = Direction.DOWN;
+            }
+        }
+        if(location.getXCoordinate() != ant.getLocation().getXCoordinate()){
+            if(location.getYCoordinate() > ant.getLocation().getYCoordinate()){
+                direction = Direction.RIGHT;
+            }else{
+                direction = Direction.LEFT;
+            }
+        }
+
+        ant.getMemory()[8] = ant.getLocation().getXCoordinate();
+        ant.getMemory()[9] = ant.getLocation().getYCoordinate();
         if(ant.moveInDirection(direction)){
             ant.getMemory()[2] = direction.ordinal();
             return true;
@@ -162,7 +201,7 @@ public class SoftwareAgent1 extends Hivemind{
     private void handleFoodCollection(Ant ant, GameElement foodElement){
         Food food = (Food) foodElement;
         int pickUpAmount = ant.pickUpFood(food);
-        System.out.println(pickUpAmount);
+
         if(pickUpAmount > 0){
             // Switching mode to collecting mode
             ant.getMemory()[0] = Memory.RETURN.ordinal();
@@ -170,12 +209,21 @@ public class SoftwareAgent1 extends Hivemind{
             Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
             ant.getMemory()[1] = reversedDirection.ordinal();
 
-//            try{
-//                ant.createNewPheromoneTrace(1);
-//                ant.addPheromone(1);
-//            }catch (TraceAlreadyExistsException e){
-//                ant.addPheromone(1);
-//            }
+            List<Pheromone> surroundingPheromonesList = getSurroundingPheromonesAsList(ant);
+            if(!surroundingPheromonesList.isEmpty()){
+                Pheromone followUpTrace = surroundingPheromonesList.stream()
+                    .max((pheromone1, pheromones2) -> {
+                        if(pheromone1.getCurrentIntensity() == pheromones2.getCurrentIntensity()){
+                            return 0;
+                        } else if(pheromone1.getCurrentIntensity() > pheromones2.getCurrentIntensity()){
+                            return 1;
+                        }
+                        return -1;
+                    }).get();
+                ant.getMemory()[4] = followUpTrace.getPheromoneTraceId();
+            }
+
+            createNewTrace(ant);
             returnBehaviour(ant);
             return;
         }
@@ -183,6 +231,26 @@ public class SoftwareAgent1 extends Hivemind{
     }
 
     private void returnBehaviour(Ant ant){
+
+        if(ant.getMemory()[4] != 0){
+            List<Pheromone> surroundingPheromonesList = getSurroundingPheromonesAsList(ant);
+            List<Pheromone> followingTrace = surroundingPheromonesList.stream()
+                .filter(pheromone -> pheromone.getPheromoneTraceId() == ant.getMemory()[4])
+                .collect(Collectors.toList());;
+            Pheromone latestPheromone = followingTrace.stream().max((pheromone1, pheromones2) -> {
+                if(pheromone1.getCurrentIntensity() == pheromones2.getCurrentIntensity()){
+                    return 0;
+                } else if(pheromone1.getCurrentIntensity() > pheromones2.getCurrentIntensity()){
+                    return 1;
+                }
+                return -1;
+            }).get();
+
+            executeMove(latestPheromone.getLocation(), ant);
+            //TODO Logik fertig machen
+
+        }
+
         Direction lastMove = Direction.values()[ant.getMemory()[2]];
         Direction targetDirection = Direction.values()[ant.getMemory()[1]];
 
@@ -190,7 +258,7 @@ public class SoftwareAgent1 extends Hivemind{
             if (!executeMove(targetDirection, ant)) {
                 List<GameElement> surroundings = ant.getSurroundings(translateDirection(targetDirection));
                 if (!(surroundings.isEmpty()) && surroundings.get(0) instanceof Border) {
-                    // Found no Food in this direction... switching direction
+                    // Found not Food in this direction... switching direction
                     ant.getMemory()[1] = getNewDirection(targetDirection).ordinal();
                     returnBehaviour(ant);
                 } else if (!(surroundings.isEmpty()) && (surroundings.get(0) instanceof Obstacle || surroundings.get(0) instanceof Food)) {
@@ -221,6 +289,32 @@ public class SoftwareAgent1 extends Hivemind{
             default:
                 return Direction.RIGHT;
         }
+    }
+
+    private void createNewTrace(Ant ant){
+        int traceID = random.nextInt(1, 1000);
+        try{
+            ant.createNewPheromoneTrace(traceID);
+            // setting SET_TRACE mode...
+            ant.addPheromone(1);
+            ant.getMemory()[3] = traceID;
+        }catch (TraceAlreadyExistsException e){
+            createNewTrace(ant);
+        }
+    }
+
+    private List<Pheromone> getSurroundingPheromonesAsList(Ant ant){
+        List<Pheromone>[][] surroundingPheromones = ant.getSurroundingPheromones();
+        List<Pheromone> surroundingPheromonesList = new ArrayList<>();
+
+        for (int i = 0; i < surroundingPheromones.length; i++) {
+            for (int j = 0; j < surroundingPheromones[i].length; j++) {
+                if(!surroundingPheromones[i][j].isEmpty()){
+                    surroundingPheromonesList.addAll(surroundingPheromones[i][j]);
+                }
+            }
+        }
+        return surroundingPheromonesList;
     }
 
     @Override
