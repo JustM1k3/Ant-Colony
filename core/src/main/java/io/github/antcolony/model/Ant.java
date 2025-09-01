@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 public class Ant extends GameElement{
     private static final boolean IS_ANT_STACKABLE = true;
@@ -97,7 +98,9 @@ public class Ant extends GameElement{
                 int x = center.getXCoordinate() - ANT_VIEW_DISTANCE + i;
                 int y = center.getYCoordinate() - ANT_VIEW_DISTANCE + j;
                 try{
-                    surroundings[i][j] = map.getField(x, y);
+                    surroundings[i][j] = map.getField(x, y).stream()
+                        .filter(element -> !(element instanceof Pheromone && ((Pheromone) element).getColonyID() != colonyID))
+                        .collect(Collectors.toList());
                 }catch(MapOutOfBoundsException e) {
                     surroundings[i][j] = new ArrayList<>();
                 }
@@ -164,7 +167,9 @@ public class Ant extends GameElement{
                 int x = center.getXCoordinate() - ANT_VIEW_DISTANCE + i;
                 int y = center.getYCoordinate() - ANT_VIEW_DISTANCE + j;
                 try{
-                    surroundings[i][j] = map.getPheromones(x, y);
+
+                    surroundings[i][j] = map.getPheromones(x, y).stream().filter(pheromone -> pheromone.getColonyID() == colonyID).collect(
+                        Collectors.toList());
                 }catch(MapOutOfBoundsException e) {
                     surroundings[i][j] = new ArrayList<>();
                 }

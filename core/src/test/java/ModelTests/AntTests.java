@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class AntTests {
@@ -66,6 +67,32 @@ public class AntTests {
 
         List<Pheromone>[][] pheromones = ant.getSurroundingPheromones();
         assertInstanceOf(Pheromone.class, pheromones[2][2].get(0));
+    }
+
+    @Test
+    void testGetSurroundingPheromonesOfOpponentAnt(){
+        Ant ant2 = new Ant(spawnLocation, map, 2);
+        Ant ant3 = new Ant(spawnLocation, map, 1);
+        List<GameElement> field = map.getField(2, 2);
+        field.add(new Pheromone(new Location(2,2), 20, 1));
+
+        List<Pheromone>[][] antView = ant.getSurroundingPheromones();
+        List<Pheromone>[][] ant2View = ant2.getSurroundingPheromones();
+        List<Pheromone>[][] ant3View = ant3.getSurroundingPheromones();
+
+        // "ant2" can't see the pheromones because they are of the colony of "ant"
+        assertEquals(1, antView[2][2].size());
+        assertEquals(0, ant2View[2][2].size());
+        assertEquals(1, ant3View[2][2].size());
+
+        List<GameElement>[][] antSurroundings = ant.getSurroundings();
+        List<GameElement>[][] ant2Surroundings = ant2.getSurroundings();
+        List<GameElement>[][] ant3Surroundings = ant3.getSurroundings();
+
+        // the opponent pheromones are also hidden in the surroundings Array of getSurroundings()
+        assertEquals(1, antSurroundings[2][2].size());
+        assertEquals(0, ant2Surroundings[2][2].size());
+        assertEquals(1, ant3Surroundings[2][2].size());
     }
 
     @Test
