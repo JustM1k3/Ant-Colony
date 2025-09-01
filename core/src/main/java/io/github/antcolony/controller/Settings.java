@@ -9,6 +9,7 @@ public class Settings {
     private static int antQueenFoodPerEgg;
     private static int queenMaxHP;
     private static int queenDamagePerRound;
+    private static int initialAntAmountPerColony;
     private static int eggHatchTime;
     public static Difficulty difficulty;
 
@@ -26,6 +27,7 @@ public class Settings {
                 antQueenFoodPerEgg = 30;
                 queenMaxHP = 100;
                 queenDamagePerRound = 3;
+                initialAntAmountPerColony = 75;
                 eggHatchTime = 20;
                 break;
             case MEDIUM:
@@ -36,6 +38,7 @@ public class Settings {
                 antQueenFoodPerEgg = 25;
                 queenMaxHP = 200;
                 queenDamagePerRound = 2;
+                initialAntAmountPerColony = 100;
                 eggHatchTime = 15;
                 break;
             default:
@@ -46,6 +49,7 @@ public class Settings {
                 antQueenFoodPerEgg = 20;
                 queenMaxHP = 300;
                 queenDamagePerRound = 1;
+                initialAntAmountPerColony = 150;
                 eggHatchTime = 10;
                 break;
         }
@@ -99,6 +103,9 @@ public class Settings {
 
     public static float getGameSpeed() {
         return gameSpeed;
+    }
+    public static int getInitialAntAmountPerColony(){
+        return initialAntAmountPerColony;
     }
 
     public enum Difficulty{

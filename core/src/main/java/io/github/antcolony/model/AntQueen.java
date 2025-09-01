@@ -7,6 +7,7 @@ import io.github.antcolony.controller.Settings;
  * - She needs 20 “food” to lay an egg.
  * */
 public class AntQueen {
+    private boolean alive = true;
     private static final int FOOD_PER_EGG = Settings.getAntQueenFoodPerEgg();
     public static final int QUEEN_MAX_HP = Settings.getQueenMaxHP();
     private static final int DAMAGE_PER_ROUND = Settings.getQueenDamagePerRound();
@@ -25,6 +26,7 @@ public class AntQueen {
      * the queen will only eat the amount available in the anthill.
      * */
     public int eat(int amount){
+        if(!alive){return 0;}
         int foodUsed = antHill.useFood(amount);
         if((health + foodUsed) >= QUEEN_MAX_HP){
             health = QUEEN_MAX_HP;
@@ -36,6 +38,9 @@ public class AntQueen {
 
     protected void starve(){
         health -= DAMAGE_PER_ROUND;
+        if(health <= 0){
+            alive = false;
+        }
     }
 
     /**
@@ -45,14 +50,15 @@ public class AntQueen {
      * @param eggAmount The number of eggs that the queen should “produce” in this round
      * */
     public int produceEggs(int eggAmount){
+        if(!alive) {return 0;}
         int producedEggs = eggAmount;
-        if((eggAmount * FOOD_PER_EGG) <= antHill.getFoodStore()){
-            antHill.useFood(eggAmount*FOOD_PER_EGG);
-        }else{
-            producedEggs = antHill.getFoodStore()/FOOD_PER_EGG;
-            antHill.useFood(producedEggs*FOOD_PER_EGG);
+        if ((eggAmount * FOOD_PER_EGG) <= antHill.getFoodStore()) {
+            antHill.useFood(eggAmount * FOOD_PER_EGG);
+        } else {
+            producedEggs = antHill.getFoodStore() / FOOD_PER_EGG;
+            antHill.useFood(producedEggs * FOOD_PER_EGG);
         }
-        for(int i = 0; i < producedEggs; i++){
+        for (int i = 0; i < producedEggs; i++) {
             antHill.getEggs().add(new Egg());
         }
         return producedEggs;

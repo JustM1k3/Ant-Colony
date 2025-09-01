@@ -1,4 +1,6 @@
 package io.github.antcolony.model;
+import io.github.antcolony.controller.Settings;
+import io.github.antcolony.controller.Statistics;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import org.apache.commons.collections4.MapIterator;
 import org.apache.commons.collections4.MultiValuedMap;
@@ -9,7 +11,7 @@ import java.util.*;
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
-    private static final int INITIAL_ANT_AMOUNT_PER_COLONY = 100;
+    private static final int INITIAL_ANT_AMOUNT_PER_COLONY = Settings.getInitialAntAmountPerColony();
     private static final int COLONY_AMOUNT = 2;
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> allAnts = new ArrayList<>();
@@ -116,7 +118,7 @@ public class Map {
         int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 25.0);
 
         for(int i = 0; i < randomClusterSpots; i++){
-            int clusterSize = new Random().nextInt(0, X_MAP_SIZE + 1);
+            int clusterSize = new Random().nextInt(0, X_MAP_SIZE*2);
             Random rand = new Random();
             Location clusterLocation = new Location(rand.nextInt(1,X_MAP_SIZE-1), rand.nextInt(1,Y_MAP_SIZE-1));
             ArrayList<Location> cluster = buildCluster(clusterLocation, clusterSize);
@@ -303,7 +305,6 @@ public class Map {
             Ant ant = iterator.next();
             ant.setAge(ant.getAge()+1);
             if(ant.getAge() >= ant.getCalculatedDeathAge()){
-                //getField(ant.getLocation()).remove(ant);
                 int colonyId = ant.getColonyID();
                 if(colonyId == 0){
                     antColonyA.remove(ant);
@@ -381,9 +382,8 @@ public class Map {
         }
     }
 
-    private boolean removeElement(Pheromone element){
-        return getField(element.getLocation()).remove(element);
-
+    private void removeElement(Pheromone element){
+        getField(element.getLocation()).remove(element);
     }
 
     public MultiValuedMap<Integer, Pheromone> getPheromoneTraces(){

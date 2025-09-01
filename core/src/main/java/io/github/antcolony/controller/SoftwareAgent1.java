@@ -296,7 +296,7 @@ public class SoftwareAgent1 extends Hivemind{
         try{
             ant.createNewPheromoneTrace(traceID);
             // setting SET_TRACE mode...
-            ant.addPheromone(1);
+            //ant.addPheromone(1);
             ant.getMemory()[3] = traceID;
         }catch (TraceAlreadyExistsException e){
             createNewTrace(ant);

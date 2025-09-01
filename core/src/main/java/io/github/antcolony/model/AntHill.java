@@ -12,7 +12,8 @@ public class AntHill extends GameElement{
     private final List<Egg> eggs = new LinkedList<>();
     private final Map map;
     private final AntQueen antQueen;
-
+    private int totalFoodCollected;
+    private int totalAntsHatched;
 
     public AntHill(Location spawnLocation, int colonyID, Map map) {
         super(spawnLocation, IS_ANTHILL_STACKABLE);
@@ -24,6 +25,7 @@ public class AntHill extends GameElement{
 
     public void depositFood(int amount){
         foodStore+=amount;
+        totalFoodCollected += amount;
     }
 
     public int useFood(int amount){
@@ -62,9 +64,18 @@ public class AntHill extends GameElement{
                 Ant hatchedAnt = new Ant(getRandomSpawnLocation(), map, colonyID);
                 hatchedAnts.add(hatchedAnt);
                 eggIterator.remove();
+                totalAntsHatched++;
             }
         }
         return hatchedAnts;
+    }
+
+    public int getTotalFoodCollected(){
+        return totalFoodCollected;
+    }
+
+    public int getTotalAntsHatched(){
+        return totalAntsHatched;
     }
 
     public int getFoodStore(){
