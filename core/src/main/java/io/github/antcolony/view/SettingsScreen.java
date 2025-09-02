@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.antcolony.MainGame;
+import io.github.antcolony.controller.GameScreen;
 import io.github.antcolony.controller.Settings;
 
 public class SettingsScreen implements Screen {
@@ -93,7 +94,25 @@ public class SettingsScreen implements Screen {
                 Gdx.graphics.setWindowedMode(width, height);
             }
         });
+        TextButton statsButton = new TextButton("Show Statistics", buttonStyle);
+        statsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (previousScreen instanceof GameScreen) {
+                    GameScreen gameScreen = (GameScreen) previousScreen;
 
+                    game.setScreen(new StatisticsScreen(
+                        game,
+                        gameScreen.getController().getColonyOneStatistics(),
+                        gameScreen.getController().getColonyTwoStatistics()
+                    ));
+                } else {
+                    System.out.println("Keine Statistik verfügbar !");
+                    //TODO: bessere Lösung finden
+                }
+            }
+        });
+        table.add(statsButton).colspan(2).width(200).height(60).pad(10).row();
         Label pherLabel = new Label("Pheromone anzeigen:", labelStyle);
         CheckBox pherCheck = new CheckBox("", skin);
         table.add(pherLabel).pad(10);

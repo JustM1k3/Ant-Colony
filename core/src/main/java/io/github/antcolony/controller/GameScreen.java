@@ -68,6 +68,9 @@ public class GameScreen implements Screen {
         else if (roundsB > roundsA) return "Colony B";
         else return "Unentschieden";
     }
+    public GameController getController() {
+        return controller;
+    }
 
     @Override public void show() {}
     @Override public void resize(int width, int height) {}

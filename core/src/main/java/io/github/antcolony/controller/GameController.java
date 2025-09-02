@@ -104,4 +104,5 @@ public class GameController {
     public Statistics getColonyTwoStatistics() {
         return colonyTwoStatistics;
     }
+
 }
