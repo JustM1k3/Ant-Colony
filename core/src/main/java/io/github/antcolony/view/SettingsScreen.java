@@ -5,18 +5,24 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.sun.tools.javac.comp.Todo;
 import io.github.antcolony.MainGame;
+import io.github.antcolony.controller.GameScreen;
 import io.github.antcolony.controller.Settings;
 
 public class SettingsScreen implements Screen {
 
     private Stage stage;
     private Skin skin;
+    private final MainGame game;
+    private final Screen previousScreen;
 
-    public SettingsScreen(MainGame game, StartScreen startScreen) {
+    public SettingsScreen(MainGame game, Screen previousScreen) {
+        this.game = game;
+        this.previousScreen = previousScreen;
+
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         Gdx.input.setInputProcessor(stage);
@@ -25,11 +31,9 @@ public class SettingsScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = skin.getFont("default");
         labelStyle.fontColor = Color.BLACK;
-
 
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
         buttonStyle.font = skin.getFont("default");
@@ -37,44 +41,105 @@ public class SettingsScreen implements Screen {
         buttonStyle.overFontColor = Color.DARK_GRAY;
         buttonStyle.downFontColor = Color.DARK_GRAY;
 
-
         Label speedLabel = new Label("Game Speed:", labelStyle);
         SelectBox<String> speedBox = new SelectBox<>(skin);
         speedBox.setItems("Slow", "Normal", "Fast");
         table.add(speedLabel).pad(10);
         table.add(speedBox).pad(10).row();
-
-        //TODO Die GameSpeed kann jetzt über Settings.setGameSpeed(...) angepasst werden.
+        speedBox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String selected = speedBox.getSelected();
+                if (selected.equals("Slow")) {
+                    Settings.setGameSpeed(Settings.Speed.SLOW);
+                } else if (selected.equals("Normal")) {
+                    Settings.setGameSpeed(Settings.Speed.NORMAL);
+                } else if (selected.equals("Fast")) {
+                    Settings.setGameSpeed(Settings.Speed.FAST);
+                }
+            }
+        });
 
         Label modeLabel = new Label("Game Mode:", labelStyle);
         SelectBox<String> modeBox = new SelectBox<>(skin);
         modeBox.setItems("Easy", "Normal", "Hard");
         table.add(modeLabel).pad(10);
         table.add(modeBox).pad(10).row();
-
+        modeBox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String selected = modeBox.getSelected();
+                if (selected.equals("Easy")) {
+                    Settings.setDifficulty(Settings.Difficulty.EASY);
+                } else if (selected.equals("Normal")) {
+                    Settings.setDifficulty(Settings.Difficulty.MEDIUM);
+                } else if (selected.equals("Hard")) {
+                    Settings.setDifficulty(Settings.Difficulty.HARD);
+                }
+            }
+        });
 
         Label resLabel = new Label("Resolution:", labelStyle);
         SelectBox<String> resBox = new SelectBox<>(skin);
         resBox.setItems("800x600", "1280x720", "1920x1080");
         table.add(resLabel).pad(10);
         table.add(resBox).pad(10).row();
+        resBox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String selected = resBox.getSelected();
+                String[] parts = selected.split("x");
+                int width = Integer.parseInt(parts[0]);
+                int height = Integer.parseInt(parts[1]);
+                Gdx.graphics.setWindowedMode(width, height);
+            }
+        });
+        TextButton statsButton = new TextButton("Show Statistics", buttonStyle);
+        statsButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (previousScreen instanceof GameScreen) {
+                    GameScreen gameScreen = (GameScreen) previousScreen;
 
-
+                    game.setScreen(new StatisticsScreen(
+                        game,
+                        gameScreen.getController().getColonyOneStatistics(),
+                        gameScreen.getController().getColonyTwoStatistics()
+                    ));
+                } else {
+                    System.out.println("Keine Statistik verfügbar !");
+                    //TODO: bessere Lösung finden
+                }
+            }
+        });
+        table.add(statsButton).colspan(2).width(200).height(60).pad(10).row();
         Label pherLabel = new Label("Pheromone anzeigen:", labelStyle);
         CheckBox pherCheck = new CheckBox("", skin);
         table.add(pherLabel).pad(10);
         table.add(pherCheck).pad(10).row();
+        // TODO: Pheromone Anzeige implementieren
+
 
 
         TextButton backButton = new TextButton("Back", buttonStyle);
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new StartScreen(game));
+                game.setScreen(previousScreen);
                 dispose();
             }
         });
         table.add(backButton).colspan(2).width(100).height(60).pad(10).row();
+
+        TextButton quitButton = new TextButton("Quit Game", buttonStyle);
+        quitButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new StartScreen(game));
+                dispose();
+            }
+        });
+        table.add(quitButton).colspan(2).width(150).height(60).pad(10).row();
     }
 
     @Override
@@ -84,9 +149,6 @@ public class SettingsScreen implements Screen {
 
         stage.act(delta);
         stage.draw();
-
-        stage.getBatch().begin();
-        stage.getBatch().end();
     }
 
     @Override

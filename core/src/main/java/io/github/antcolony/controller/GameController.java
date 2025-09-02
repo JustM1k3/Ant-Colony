@@ -96,4 +96,13 @@ public class GameController {
     public boolean isGameOver() {
         return gameOver;
     }
+
+    public Statistics getColonyOneStatistics() {
+        return colonyOneStatistics;
+    }
+
+    public Statistics getColonyTwoStatistics() {
+        return colonyTwoStatistics;
+    }
+
 }

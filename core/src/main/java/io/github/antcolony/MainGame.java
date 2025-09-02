@@ -25,7 +25,8 @@ public class MainGame extends Game {
         GameController controller = new GameController(model);
         MapView view = new MapView(model);
 
-        GameScreen screen = new GameScreen(controller, view);
+        GameScreen screen = new GameScreen(controller, view,this);
         setScreen(screen);
     }
+
 }
