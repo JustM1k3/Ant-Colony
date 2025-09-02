@@ -69,6 +69,7 @@ public class Settings {
         }
     }
 
+
     public static int getAntMaxCarryCapacity() {
         return antMaxCarryCapacity;
     }

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.sun.tools.javac.comp.Todo;
@@ -43,27 +44,64 @@ public class SettingsScreen implements Screen {
         speedBox.setItems("Slow", "Normal", "Fast");
         table.add(speedLabel).pad(10);
         table.add(speedBox).pad(10).row();
-
-        //TODO Die GameSpeed kann jetzt über Settings.setGameSpeed(...) angepasst werden.
+        speedBox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String selected = speedBox.getSelected();
+                if (selected.equals("Slow")) {
+                    Settings.setGameSpeed(Settings.Speed.SLOW);
+                } else if (selected.equals("Normal")) {
+                    Settings.setGameSpeed(Settings.Speed.NORMAL);
+                } else if (selected.equals("Fast")) {
+                    Settings.setGameSpeed(Settings.Speed.FAST);
+                }
+            }
+        });
 
         Label modeLabel = new Label("Game Mode:", labelStyle);
         SelectBox<String> modeBox = new SelectBox<>(skin);
         modeBox.setItems("Easy", "Normal", "Hard");
         table.add(modeLabel).pad(10);
         table.add(modeBox).pad(10).row();
-
+        speedBox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String selected = modeBox.getSelected();
+                if (selected.equals("Easy")) {
+                    Settings.setDifficulty(Settings.Difficulty.EASY);
+                } else if (selected.equals("Normal")) {
+                    Settings.setDifficulty(Settings.Difficulty.MEDIUM);
+                } else if (selected.equals("Hard")) {
+                    Settings.setDifficulty(Settings.Difficulty.HARD);
+                }
+            }
+        });
 
         Label resLabel = new Label("Resolution:", labelStyle);
         SelectBox<String> resBox = new SelectBox<>(skin);
         resBox.setItems("800x600", "1280x720", "1920x1080");
         table.add(resLabel).pad(10);
         table.add(resBox).pad(10).row();
+        resBox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                String selected = resBox.getSelected();
+
+                String[] parts = selected.split("x");
+                int width = Integer.parseInt(parts[0]);
+                int height = Integer.parseInt(parts[1]);
+
+                Gdx.graphics.setWindowedMode(width, height);
+            }
+        });
+
 
 
         Label pherLabel = new Label("Pheromone anzeigen:", labelStyle);
         CheckBox pherCheck = new CheckBox("", skin);
         table.add(pherLabel).pad(10);
         table.add(pherCheck).pad(10).row();
+        //TODO: Pheromone anzeigen
 
 
         TextButton backButton = new TextButton("Back", buttonStyle);

@@ -28,4 +28,5 @@ public class MainGame extends Game {
         GameScreen screen = new GameScreen(controller, view);
         setScreen(screen);
     }
+
 }
