@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import io.github.antcolony.MainGame;
+import io.github.antcolony.view.GameOverScreen;
 import io.github.antcolony.view.MapView;
 import io.github.antcolony.view.SettingsScreen;
 
@@ -12,41 +13,66 @@ public class GameScreen implements Screen {
     private final GameController controller;
     private final MapView view;
 
+    private boolean inputEnabled = true;
+    private boolean settingsOpen = false;
     private float timeSinceLastUpdate = 0;
-    private static float UPDATE_INTERVAL = Settings.getGameSpeed();
+    private float UPDATE_INTERVAL;
 
     public GameScreen(GameController controller, MapView view, MainGame game) {
         this.controller = controller;
         this.view = view;
         this.game = game;
-        view.create(); // init Texturen, Karten etc.
+        this.UPDATE_INTERVAL = Settings.getGameSpeed();
+        view.create();
+    }
+
+    public void setInputEnabled(boolean enabled) {
+        inputEnabled = enabled;
     }
 
     @Override
     public void render(float delta) {
-        timeSinceLastUpdate += delta;
-        UPDATE_INTERVAL = Settings.getGameSpeed();
 
-        if (!controller.isGameOver() && timeSinceLastUpdate >= UPDATE_INTERVAL) {
-            controller.executeNextRound();
-            view.updateMap(); // aktualisiert Tiles
-            timeSinceLastUpdate = 0;
+        if (controller.isGameOver()) {
+            String winnerName = getWinnerName();
+            game.setScreen(new GameOverScreen(game, winnerName,controller));
+            return;
         }
+
+        if (inputEnabled) {
+            timeSinceLastUpdate += delta;
+            UPDATE_INTERVAL = Settings.getGameSpeed();
+
+            if (timeSinceLastUpdate >= UPDATE_INTERVAL) {
+                controller.executeNextRound();
+                view.updateMap();
+                timeSinceLastUpdate = 0;
+            }
+
+            if (!settingsOpen && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+                settingsOpen = true;
+                setInputEnabled(false);
+                game.setScreen(new SettingsScreen(game, this));
+            }
+        }
+
         view.render();
-
-        // ESC abfangen
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new SettingsScreen(game,this));
-        }
     }
 
-    // Rest der Methoden kannst du leer lassen oder an view weitergeben
-    public void resize(int width, int height) {}
-    public void pause() {}
-    public void resume() {}
-    public void hide() {}
-    public void dispose() {
-        view.dispose();
+
+    private String getWinnerName() {
+        int roundsA = controller.getColonyOneStatistics().getRoundsSurvived();
+        int roundsB = controller.getColonyTwoStatistics().getRoundsSurvived();
+
+        if (roundsA > roundsB) return "Colony A";
+        else if (roundsB > roundsA) return "Colony B";
+        else return "Unentschieden";
     }
-    public void show() {}
+
+    @Override public void show() {}
+    @Override public void resize(int width, int height) {}
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
+    @Override public void dispose() { view.dispose(); }
 }

@@ -102,9 +102,12 @@ public class Settings {
         return eggHatchTime;
     }
 
+    public static Difficulty getDifficulty(){return difficulty;}
+
     public static float getGameSpeed() {
         return gameSpeed;
     }
+
     public static int getInitialAntAmountPerColony(){
         return initialAntAmountPerColony;
     }
