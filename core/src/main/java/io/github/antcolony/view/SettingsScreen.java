@@ -8,7 +8,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.sun.tools.javac.comp.Todo;
 import io.github.antcolony.MainGame;
 import io.github.antcolony.controller.Settings;
 
@@ -16,8 +15,13 @@ public class SettingsScreen implements Screen {
 
     private Stage stage;
     private Skin skin;
+    private final MainGame game;
+    private final Screen previousScreen;
 
-    public SettingsScreen(MainGame game, StartScreen startScreen) {
+    public SettingsScreen(MainGame game, Screen previousScreen) {
+        this.game = game;
+        this.previousScreen = previousScreen;
+
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         Gdx.input.setInputProcessor(stage);
@@ -26,18 +30,15 @@ public class SettingsScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-
         Label.LabelStyle labelStyle = new Label.LabelStyle();
         labelStyle.font = skin.getFont("default");
         labelStyle.fontColor = Color.BLACK;
-
 
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
         buttonStyle.font = skin.getFont("default");
         buttonStyle.fontColor = Color.BLACK;
         buttonStyle.overFontColor = Color.DARK_GRAY;
         buttonStyle.downFontColor = Color.DARK_GRAY;
-
 
         Label speedLabel = new Label("Game Speed:", labelStyle);
         SelectBox<String> speedBox = new SelectBox<>(skin);
@@ -63,7 +64,7 @@ public class SettingsScreen implements Screen {
         modeBox.setItems("Easy", "Normal", "Hard");
         table.add(modeLabel).pad(10);
         table.add(modeBox).pad(10).row();
-        speedBox.addListener(new ChangeListener() {
+        modeBox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 String selected = modeBox.getSelected();
@@ -86,33 +87,40 @@ public class SettingsScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 String selected = resBox.getSelected();
-
                 String[] parts = selected.split("x");
                 int width = Integer.parseInt(parts[0]);
                 int height = Integer.parseInt(parts[1]);
-
                 Gdx.graphics.setWindowedMode(width, height);
             }
         });
-
-
 
         Label pherLabel = new Label("Pheromone anzeigen:", labelStyle);
         CheckBox pherCheck = new CheckBox("", skin);
         table.add(pherLabel).pad(10);
         table.add(pherCheck).pad(10).row();
-        //TODO: Pheromone anzeigen
+        // TODO: Pheromone Anzeige implementieren
+
 
 
         TextButton backButton = new TextButton("Back", buttonStyle);
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new StartScreen(game));
+                game.setScreen(previousScreen);
                 dispose();
             }
         });
         table.add(backButton).colspan(2).width(100).height(60).pad(10).row();
+
+        TextButton quitButton = new TextButton("Quit Game", buttonStyle);
+        quitButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new StartScreen(game));
+                dispose();
+            }
+        });
+        table.add(quitButton).colspan(2).width(150).height(60).pad(10).row();
     }
 
     @Override
@@ -122,9 +130,6 @@ public class SettingsScreen implements Screen {
 
         stage.act(delta);
         stage.draw();
-
-        stage.getBatch().begin();
-        stage.getBatch().end();
     }
 
     @Override
