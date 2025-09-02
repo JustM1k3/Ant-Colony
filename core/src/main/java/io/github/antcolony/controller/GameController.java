@@ -25,6 +25,9 @@ public class GameController {
         colonyTwoStatistics = new Statistics(1);
     }
 
+    /**
+     * calculates behaviour of all GameElements
+     * */
     public void executeNextRound(){
         colonyOne.executeBehaviour();
         colonyTwo.executeBehaviour();
@@ -38,18 +41,25 @@ public class GameController {
         map.starveAntQueens();
         map.cleanupTask();
     }
-    //TODO coolere gameOver logik
+
+    /**
+     * ends game if MAX_ROUND_COUNT was reached or all colonies are dead,
+     * additionally tracks the round in which each colony dies
+     * */
     private void checkGameState(){
+        //colony one dies
         if(map.getAntHill(0).getAntQueen().getHealth() <= 0
             && map.getAntColonyA().isEmpty()
             && colonyOneStatistics.getRoundsSurvived() == 0){
             colonyOneStatistics.setRoundsSurvived(currentRound);
         }
+        //colony two dies
         if(map.getAntHill(1).getAntQueen().getHealth() <= 0
             && map.getAntColonyB().isEmpty()
             && colonyTwoStatistics.getRoundsSurvived() == 0){
             colonyTwoStatistics.setRoundsSurvived(currentRound);
         }
+        //last round reached
         if(currentRound == MAX_ROUND_COUNT){
             if(colonyOneStatistics.getRoundsSurvived() == 0){
                 colonyOneStatistics.setRoundsSurvived(currentRound);
@@ -61,6 +71,7 @@ public class GameController {
             updateStatistics();
             System.out.println(colonyOneStatistics + "\n" + colonyTwoStatistics);
         }
+        //both colonies are dead
         if((map.getAntHill(0).getAntQueen().getHealth() <= 0 && map.getAntColonyA().isEmpty()) &&
             (map.getAntHill(1).getAntQueen().getHealth() <= 0 && map.getAntColonyB().isEmpty())){
             gameOver = true;

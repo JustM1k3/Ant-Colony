@@ -34,10 +34,6 @@ public class Ant extends GameElement{
         this.antHill = map.getAntHill(colonyID);
     }
 
-    /**
-     *
-     * Validates the movement and returns true if successful and false if unsuccessful.
-     */
     public boolean moveInDirection(Direction direction){
         if(hasMoved){
            return false;
@@ -71,6 +67,9 @@ public class Ant extends GameElement{
         }
     }
 
+    /**
+     * checks if an ant tries to move to an already occupied field
+     * */
     private boolean validateMove(Location location){
         ArrayList<GameElement> gameElements;
         try {
@@ -91,7 +90,6 @@ public class Ant extends GameElement{
     public List<GameElement>[][] getSurroundings(){
         List<GameElement>[][] surroundings = new ArrayList[1+2*ANT_VIEW_DISTANCE][1+2*ANT_VIEW_DISTANCE];
         Location center = getLocation();
-
 
         for(int i = 0; i <= ANT_VIEW_DISTANCE*2; i++){
             for(int j = 0; j <= ANT_VIEW_DISTANCE*2; j++){
@@ -156,6 +154,10 @@ public class Ant extends GameElement{
         map.getField(this.getLocation()).add(pheromone);
     }
 
+    /**
+     * @return a 2-dimensional array of lists of pheromones surrounding the ant
+     * with a radius of one
+     * */
     @SuppressWarnings("unchecked")
     public List<Pheromone>[][] getSurroundingPheromones(){
         List<Pheromone>[][] surroundings = new ArrayList[1+2*ANT_VIEW_DISTANCE][1+2*ANT_VIEW_DISTANCE];

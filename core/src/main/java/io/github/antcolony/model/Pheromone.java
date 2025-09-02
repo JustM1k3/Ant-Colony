@@ -15,6 +15,9 @@ public class Pheromone extends GameElement{
         this.currentIntensity = INITIAL_INTENSITY;
     }
 
+    /**
+     * decreases a pheromones itensity
+     * */
     public void dilute(){
         currentIntensity = currentIntensity - DILUTION_RATE;
     }

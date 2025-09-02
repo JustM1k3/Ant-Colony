@@ -20,6 +20,15 @@ public abstract class Hivemind {
         queenBehaviour(queen);
     }
 
+    /**
+     * the implementation of this method contains the behaviour
+     * that will be executed by each ant every round
+     * */
     public abstract void antBehaviour(Ant ant);
+
+    /**
+     * the implementation of this method contains the behaviour
+     * that will be executed by the antQueen every round
+     * */
     public abstract void queenBehaviour(AntQueen antQueen);
 }
