@@ -13,6 +13,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import com.badlogic.gdx.utils.Null;
+import io.github.antcolony.controller.Settings;
 import io.github.antcolony.model.*;
 
 import java.util.Random;
@@ -181,7 +182,9 @@ public class MapView{
         }
 
         map.getLayers().add(foodLayer);
-        map.getLayers().add(pheromoneLayer);
+        if(Settings.getPheromoneVisibility()){
+            map.getLayers().add(pheromoneLayer);
+        }
         map.getLayers().add(antLayer);
     }
     public void render() {

@@ -1,5 +1,7 @@
 package io.github.antcolony.controller;
 
+import java.util.Set;
+
 public class Settings {
 
     private static int antMaxCarryCapacity;
@@ -14,6 +16,7 @@ public class Settings {
     public static Difficulty difficulty;
 
     private static float gameSpeed = 0.1f;
+    private static boolean showPheromones;
 
 
     public static void setDifficulty(Difficulty difficulty){
@@ -29,6 +32,7 @@ public class Settings {
                 queenDamagePerRound = 3;
                 initialAntAmountPerColony = 75;
                 eggHatchTime = 20;
+                showPheromones = true;
                 break;
             case MEDIUM:
                 antMaxCarryCapacity = 15;
@@ -40,6 +44,7 @@ public class Settings {
                 queenDamagePerRound = 2;
                 initialAntAmountPerColony = 100;
                 eggHatchTime = 15;
+                showPheromones = true;
                 break;
             default:
                 antMaxCarryCapacity = 20;
@@ -51,6 +56,7 @@ public class Settings {
                 queenDamagePerRound = 1;
                 initialAntAmountPerColony = 150;
                 eggHatchTime = 10;
+                showPheromones = true;
                 break;
         }
     }
@@ -69,9 +75,16 @@ public class Settings {
         }
     }
 
+    public static void togglePheromoneVisibility(){
+        showPheromones= !showPheromones;
+    }
 
     public static int getAntMaxCarryCapacity() {
         return antMaxCarryCapacity;
+    }
+
+    public static boolean getPheromoneVisibility(){
+        return showPheromones;
     }
 
     public static int getEarliestDeathAge() {
