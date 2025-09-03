@@ -13,20 +13,22 @@ public class StatisticsScreen implements Screen {
     private final MainGame game;
     private final Statistics statsA;
     private final Statistics statsB;
+    private final Screen previousScreen; // <--- neu
 
     private SpriteBatch batch;
     private BitmapFont font;
 
-    public StatisticsScreen(MainGame game, Statistics statsA, Statistics statsB) {
+    public StatisticsScreen(MainGame game, Statistics statsA, Statistics statsB, Screen previousScreen) {
         this.game = game;
         this.statsA = statsA;
         this.statsB = statsB;
+        this.previousScreen = previousScreen;
     }
 
     @Override
     public void show() {
         batch = new SpriteBatch();
-        font = new BitmapFont(); // Standardfont, kann später angepasst werden
+        font = new BitmapFont();
     }
 
     @Override
@@ -51,20 +53,15 @@ public class StatisticsScreen implements Screen {
 
         batch.end();
 
-
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) {
-            game.setScreen(new StartScreen(game));
+            game.setScreen(previousScreen);
         }
     }
 
-    @Override
-    public void resize(int width, int height) { }
-    @Override
-    public void pause() { }
-    @Override
-    public void resume() { }
-    @Override
-    public void hide() { }
+    @Override public void resize(int width, int height) { }
+    @Override public void pause() { }
+    @Override public void resume() { }
+    @Override public void hide() { }
     @Override
     public void dispose() {
         batch.dispose();

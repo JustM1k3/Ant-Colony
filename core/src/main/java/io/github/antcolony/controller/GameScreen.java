@@ -9,21 +9,30 @@ import io.github.antcolony.view.MapView;
 import io.github.antcolony.view.SettingsScreen;
 
 public class GameScreen implements Screen {
+
     private final MainGame game;
     private final GameController controller;
     private final MapView view;
+    private final Statistics statsA;
+    private final Statistics statsB;
 
     private boolean inputEnabled = true;
     private boolean settingsOpen = false;
     private float timeSinceLastUpdate = 0;
     private float UPDATE_INTERVAL;
 
-    public GameScreen(GameController controller, MapView view, MainGame game) {
+    public GameScreen(GameController controller, MapView view, MainGame game, Statistics statsA, Statistics statsB) {
         this.controller = controller;
         this.view = view;
         this.game = game;
+        this.statsA = statsA;
+        this.statsB = statsB;
         this.UPDATE_INTERVAL = Settings.getGameSpeed();
         view.create();
+    }
+
+    public GameScreen(GameController controller, MapView view, MainGame game) {
+        this(controller, view, game, new Statistics(0), new Statistics(0));
     }
 
     public void setInputEnabled(boolean enabled) {
@@ -35,7 +44,7 @@ public class GameScreen implements Screen {
 
         if (controller.isGameOver()) {
             String winnerName = getWinnerName();
-            game.setScreen(new GameOverScreen(game, winnerName,controller));
+            game.setScreen(new GameOverScreen(game, winnerName, controller, statsA, statsB));
             return;
         }
 
@@ -59,7 +68,6 @@ public class GameScreen implements Screen {
         view.render();
     }
 
-
     private String getWinnerName() {
         int roundsA = controller.getColonyOneStatistics().getRoundsSurvived();
         int roundsB = controller.getColonyTwoStatistics().getRoundsSurvived();
@@ -68,6 +76,7 @@ public class GameScreen implements Screen {
         else if (roundsB > roundsA) return "Colony B";
         else return "Unentschieden";
     }
+
     public GameController getController() {
         return controller;
     }

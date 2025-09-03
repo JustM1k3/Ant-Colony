@@ -94,42 +94,26 @@ public class SettingsScreen implements Screen {
                 Gdx.graphics.setWindowedMode(width, height);
             }
         });
-        TextButton statsButton = new TextButton("Show Statistics", buttonStyle);
-        statsButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (previousScreen instanceof GameScreen) {
-                    GameScreen gameScreen = (GameScreen) previousScreen;
 
-                    game.setScreen(new StatisticsScreen(
-                        game,
-                        gameScreen.getController().getColonyOneStatistics(),
-                        gameScreen.getController().getColonyTwoStatistics()
-                    ));
-                } else {
-                    System.out.println("Keine Statistik verfügbar !");
-                    //TODO: bessere Lösung finden
-                }
-            }
-        });
-        table.add(statsButton).colspan(2).width(200).height(60).pad(10).row();
         Label pherLabel = new Label("Pheromone anzeigen:", labelStyle);
         CheckBox pherCheck = new CheckBox("", skin);
         table.add(pherLabel).pad(10);
         table.add(pherCheck).pad(10).row();
         // TODO: Pheromone Anzeige implementieren
 
-
-
         TextButton backButton = new TextButton("Back", buttonStyle);
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                if (previousScreen instanceof GameScreen) {
+                    GameScreen gs = (GameScreen) previousScreen;
+                    gs.setInputEnabled(true);
+                }
                 game.setScreen(previousScreen);
                 dispose();
             }
         });
-        table.add(backButton).colspan(2).width(100).height(60).pad(10).row();
+        table.add(backButton).colspan(2).width(150).height(60).pad(10).row();
 
         TextButton quitButton = new TextButton("Quit Game", buttonStyle);
         quitButton.addListener(new ClickListener() {
