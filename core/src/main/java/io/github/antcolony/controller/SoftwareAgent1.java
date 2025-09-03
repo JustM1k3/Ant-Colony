@@ -74,7 +74,9 @@ public class SoftwareAgent1 extends Hivemind{
             if (element instanceof Food) {
                 if(!handleFoodCollection(ant, element)){
                     if(!moveToLocation(((Food) element).getLocation(), ant, 1)){
-                        moveToLocation(((Food) element).getLocation(), ant, 2);
+                        if(!moveToLocation(((Food) element).getLocation(), ant, 2)){
+                            executeMove(ant);
+                        }
                         return;
                     }
                 }
@@ -141,13 +143,17 @@ public class SoftwareAgent1 extends Hivemind{
         List<Pheromone> followingTrace = surroundingPheromonesList.stream()
             .filter(pheromone -> pheromone.getPheromoneTraceId() == ant.getMemory()[4])
             .collect(Collectors.toList());
+
         Location alreadyVisited = new Location(ant.getMemory()[8], ant.getMemory()[9]);
         Optional<Pheromone> latestPheromone = followingTrace.stream()
             .filter(pheromone -> pheromone.getLocation() != alreadyVisited && pheromone.getLocation() != ant.getLocation())
             .min(Comparator.comparingInt(Pheromone::getCurrentIntensity));
         if(latestPheromone.isPresent()){
             if(!moveToLocation(latestPheromone.get().getLocation(), ant, 1)){
-                moveToLocation(latestPheromone.get().getLocation(), ant, 2);
+                if(!moveToLocation(latestPheromone.get().getLocation(), ant, 2)){
+                    ant.getMemory()[4] = 0;
+                    executeMove(ant);
+                }
             }
         }else{
             //ant.getMemory()[3] = 0;
@@ -228,7 +234,6 @@ public class SoftwareAgent1 extends Hivemind{
                 ant.getMemory()[2] = directionOrdinal;
                 return true;
             }
-            System.out.println("False");
             return false;
         }
     }
@@ -452,17 +457,19 @@ public class SoftwareAgent1 extends Hivemind{
             return;
         }
         if(!moveToLocation(antHill.getLocation(), ant, 1)){
-            moveToLocation(antHill.getLocation(), ant, 2);
+            if(!moveToLocation(antHill.getLocation(), ant, 2)){
+                executeMove(ant);
+            }
         }
     }
 
     @Override
     public void queenBehaviour(AntQueen queen) {
-//        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.5){
-//            queen.produceEggs(1);
-//        }else{
-//            queen.eat(10);
-//        }
+        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.5){
+            queen.produceEggs(1);
+        }else{
+            queen.eat(10);
+        }
     }
 
 }
