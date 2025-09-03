@@ -86,6 +86,10 @@ public class AntHill extends GameElement{
         return antQueen;
     }
 
+    public int getColonyID() {
+        return colonyID;
+    }
+
     public List<Egg> getEggs() {
         return eggs;
     }

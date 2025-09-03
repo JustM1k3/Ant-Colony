@@ -9,15 +9,16 @@ import io.github.antcolony.model.Direction;
 import io.github.antcolony.model.Food;
 import io.github.antcolony.model.GameElement;
 import io.github.antcolony.model.Location;
-import io.github.antcolony.model.Obstacle;
 import io.github.antcolony.model.Pheromone;
 import io.github.antcolony.model.Surrounding;
 
-import java.awt.print.PrinterJob;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 public class SoftwareAgent1 extends Hivemind{
@@ -27,7 +28,7 @@ public class SoftwareAgent1 extends Hivemind{
         super(antList,queen );
     }
     private enum Memory {
-        INIT, SCOUT, RETURN, COLLECTING
+        INIT, SCOUT, COLLECTING, TO_FOOD
     }
 
     // Memory:
@@ -42,47 +43,120 @@ public class SoftwareAgent1 extends Hivemind{
 
 
     // Pheromones:
-    // Pheromones with the ID 1 are always "TO_HOME" Pheromones
+    // Pheromones with the ID 0 are always "FROM_HOME" Pheromones
+    // Pheromones with the ID 1 - 999 are always "TO_HOME" Pheromones
     // All other pheromones leads to food
     @Override
     public void antBehaviour(Ant ant) {
-
         if(ant.getMemory()[0] == Memory.INIT.ordinal()){
             // Setting the "Ant mode"
             ant.getMemory()[0] = Memory.SCOUT.ordinal();
-            ant.getMemory()[1] = random.nextInt(4); // the 1st slot is the direction the ant will head to
+            ant.getMemory()[1] = random.nextInt(4);
+            createNewTrace(ant, new int[] {1,1000}); // creating "TO_HOME" Pheromones
         }
         if(ant.getMemory()[0] == Memory.SCOUT.ordinal()) {
             scoutBehaviour(ant);
-        } else if(ant.getMemory()[0] == Memory.RETURN.ordinal()){
-            returnBehaviour(ant);
+        }
+        else if(ant.getMemory()[0] == Memory.COLLECTING.ordinal()){
+            collectingBehaviour(ant);
+        } else if(ant.getMemory()[4] != 0){
+            followTrace(ant);
+        }
+
+        if(ant.getMemory()[3] != 0){
+            ant.addPheromone(ant.getMemory()[3]);
         }
     }
 
     private void scoutBehaviour(Ant ant){
-        Direction lastMove = Direction.values()[ant.getMemory()[2]];
-        Direction targetDirection = Direction.values()[ant.getMemory()[1]];
-
-        if(lastMove != targetDirection){
-            if (!executeMove(targetDirection, ant)) {
-                List<GameElement> surroundings = ant.getSurroundings(translateDirection(targetDirection));
-                if (!(surroundings.isEmpty()) && surroundings.get(0) instanceof Border) {
-                    // Found no Food in this direction... switching direction
-                    ant.getMemory()[1] = getNewDirection(targetDirection).ordinal();
-                    scoutBehaviour(ant);
-                } else if (!(surroundings.isEmpty()) && surroundings.get(0) instanceof Obstacle) {
-                    handleObstacles(translateDirection(targetDirection), ant);
-                } else if(!(surroundings.isEmpty()) && surroundings.get(0) instanceof Food){
-                    handleFoodCollection(ant, surroundings.get(0));
+        List<GameElement> surroundings = getSurroundingsAsList(ant);
+        for (GameElement element : surroundings) {
+            if (element instanceof Food) {
+                if(!handleFoodCollection(ant, element)){
+                    if(!moveToLocation(((Food) element).getLocation(), ant, 1)){
+                        moveToLocation(((Food) element).getLocation(), ant, 2);
+                        return;
+                    }
                 }
+                break;
             }
-        }else{
-            moveInRandomDirection(targetDirection, ant);
         }
 
+        if(ant.getMemory()[4] != 0){
+            followTrace(ant);
+            return;
+        }else if(searchForFollowingTrace(ant)) {
+            followTrace(ant);
+            return;
+        }
+
+        executeMove(ant);
     }
 
-    private Surrounding translateDirection(Direction direction){
+    private void collectingBehaviour(Ant ant){
+        List<GameElement> surroundings = getSurroundingsAsList(ant);
+        for (GameElement element : surroundings) {
+            if (element instanceof AntHill && ((AntHill) element).getColonyID() == ant.getColonyID()) {
+                depositFood(ant, (AntHill) element);
+                return;
+            }
+        }
+
+        if(ant.getMemory()[4] != 0){
+            followTrace(ant);
+            return;
+        }else if(searchForFollowingTrace(ant)) {
+            followTrace(ant);
+            return;
+        }
+
+        executeMove(ant);
+    }
+
+//    private void toFoodBehaviour(Ant ant){
+//        List<GameElement> surroundings = getSurroundingsAsList(ant);
+//        for (GameElement element : surroundings) {
+//            if (element instanceof Food) {
+//                if(handleFoodCollection(ant, element)){
+//                    return;
+//                }else{
+//                    if(!moveToLocation(((Food) element).getLocation(), ant, 1)){
+//                        moveToLocation(((Food) element).getLocation(), ant, 2);
+//                    }
+//                };
+//            }
+//        }
+//        if(ant.getMemory()[4] != 0){
+//            followTrace(ant);
+//            return;
+//        }else if(searchForFollowingTrace(ant)) {
+//            followTrace(ant);
+//            return;
+//        }
+//        executeMove(ant);
+//    }
+
+    private void followTrace(Ant ant){
+        List<Pheromone> surroundingPheromonesList = getPheromonesInTargetDirection(ant);
+        List<Pheromone> followingTrace = surroundingPheromonesList.stream()
+            .filter(pheromone -> pheromone.getPheromoneTraceId() == ant.getMemory()[4])
+            .collect(Collectors.toList());
+        Location alreadyVisited = new Location(ant.getMemory()[8], ant.getMemory()[9]);
+        Optional<Pheromone> latestPheromone = followingTrace.stream()
+            .filter(pheromone -> pheromone.getLocation() != alreadyVisited && pheromone.getLocation() != ant.getLocation())
+            .min(Comparator.comparingInt(Pheromone::getCurrentIntensity));
+        if(latestPheromone.isPresent()){
+            if(!moveToLocation(latestPheromone.get().getLocation(), ant, 1)){
+                moveToLocation(latestPheromone.get().getLocation(), ant, 2);
+            }
+        }else{
+            //ant.getMemory()[3] = 0;
+            ant.getMemory()[4] = 0;
+            executeMove(ant);
+        }
+    }
+
+    private Surrounding translateDirectionToSurrounding(Direction direction){
         switch (direction){
             case UP: return Surrounding.TOP;
             case RIGHT: return Surrounding.RIGHT;
@@ -100,206 +174,188 @@ public class SoftwareAgent1 extends Hivemind{
         return newDirection;
     }
 
-    private void moveInRandomDirection(Direction direction, Ant ant){
-        ArrayList<Direction> directions = new ArrayList<>();
-        switch (direction){
+    private int moveInRandomDirection(Direction direction, Ant ant) {
+        List<Direction> directionList = new ArrayList<>();
+
+        switch (direction) {
             case UP:
-                directions.add(Direction.UP);
-                directions.add(Direction.RIGHT);
-                directions.add(Direction.LEFT);
+                directionList = Arrays.asList(Direction.UP, Direction.LEFT, Direction.RIGHT);
                 break;
             case RIGHT:
-                directions.add(Direction.DOWN);
-                directions.add(Direction.UP);
-                directions.add(Direction.RIGHT);
+                directionList = Arrays.asList(Direction.RIGHT, Direction.UP, Direction.DOWN);
                 break;
             case DOWN:
-                directions.add(Direction.DOWN);
-                directions.add(Direction.LEFT);
-                directions.add(Direction.RIGHT);
+                directionList = Arrays.asList(Direction.DOWN, Direction.LEFT, Direction.RIGHT);
                 break;
-            default:
-                directions.add(Direction.DOWN);
-                directions.add(Direction.LEFT);
-                directions.add(Direction.UP);
+            case LEFT:
+                directionList = Arrays.asList(Direction.LEFT, Direction.UP, Direction.DOWN);
                 break;
         }
-        do {
-            Direction movingTowards = directions.get(random.nextInt(directions.size()));
-            if (executeMove(movingTowards, ant)) {
-                return;
-            } else {
-                directions.remove(movingTowards);
+
+        List<Direction> shuffle = new ArrayList<>(directionList);
+        Collections.shuffle(shuffle, random);
+
+        for (Direction dir : shuffle) {
+            if (ant.moveInDirection(dir)) {
+                return dir.ordinal();
             }
-        }while(!directions.isEmpty());
+        }
+        return -1;
     }
 
-    private boolean executeMove(Direction direction, Ant ant){
+    private boolean executeMove(Ant ant){
+        Direction lastMove = Direction.values()[ant.getMemory()[2]];
+        Direction targetDirection = Direction.values()[ant.getMemory()[1]];
         ant.getMemory()[8] = ant.getLocation().getXCoordinate();
         ant.getMemory()[9] = ant.getLocation().getYCoordinate();
-        if(ant.moveInDirection(direction)){
-            ant.getMemory()[2] = direction.ordinal();
+
+        if(lastMove != targetDirection){
+            if (!ant.moveInDirection(targetDirection)) {
+                List<GameElement> directionSurroundings = ant.getSurroundings(translateDirectionToSurrounding(targetDirection));
+                if (!(directionSurroundings.isEmpty()) && directionSurroundings.get(0) instanceof Border) {
+                    // Found no Food in this direction... switching direction
+                    ant.getMemory()[1] = getNewDirection(targetDirection).ordinal();
+                    return executeMove(ant);
+                } else if (!(directionSurroundings.isEmpty()) && (!directionSurroundings.get(0).isStackable())) {
+                    return handleObstacles(translateDirectionToSurrounding(targetDirection), ant);
+                }
+            }
+            ant.getMemory()[2] = targetDirection.ordinal();
             return true;
+        }else{
+            int directionOrdinal = moveInRandomDirection(targetDirection, ant);
+            if(directionOrdinal != -1){
+                ant.getMemory()[2] = directionOrdinal;
+                return true;
+            }
+            System.out.println("False");
+            return false;
         }
-        return false;
     }
 
-    private boolean executeMove(Location location, Ant ant){
-        Direction direction = Direction.UP;
+    private boolean moveToLocation(Location location, Ant ant, int prioWay) {
+        Direction direction = null;
 
-        if(location.getYCoordinate() != ant.getLocation().getYCoordinate()){
-            if(location.getYCoordinate() > ant.getLocation().getYCoordinate()){
+        // Erst Y-Achse angleichen
+        if(prioWay == 1){
+            if (location.getYCoordinate() > ant.getLocation().getYCoordinate()) {
                 direction = Direction.UP;
-            }else{
+            } else if (location.getYCoordinate() < ant.getLocation().getYCoordinate()) {
+                direction = Direction.DOWN;
+            }
+            // Falls Y schon passt, X angleichen
+            else if (location.getXCoordinate() > ant.getLocation().getXCoordinate()) {
+                direction = Direction.RIGHT;
+            } else if (location.getXCoordinate() < ant.getLocation().getXCoordinate()) {
+                direction = Direction.LEFT;
+            }
+        }else {
+            if (location.getXCoordinate() > ant.getLocation().getXCoordinate()) {
+                direction = Direction.RIGHT;
+            } else if (location.getXCoordinate() < ant.getLocation().getXCoordinate()) {
+                direction = Direction.LEFT;
+            } else if (location.getYCoordinate() > ant.getLocation().getYCoordinate()) {
+                direction = Direction.UP;
+            } else if (location.getYCoordinate() < ant.getLocation().getYCoordinate()) {
                 direction = Direction.DOWN;
             }
         }
-        if(location.getXCoordinate() != ant.getLocation().getXCoordinate()){
-            if(location.getYCoordinate() > ant.getLocation().getYCoordinate()){
-                direction = Direction.RIGHT;
-            }else{
-                direction = Direction.LEFT;
-            }
-        }
 
-        ant.getMemory()[8] = ant.getLocation().getXCoordinate();
-        ant.getMemory()[9] = ant.getLocation().getYCoordinate();
-        if(ant.moveInDirection(direction)){
+        if (direction != null && ant.moveInDirection(direction)) {
+            ant.getMemory()[8] = ant.getLocation().getXCoordinate();
+            ant.getMemory()[9] = ant.getLocation().getYCoordinate();
             ant.getMemory()[2] = direction.ordinal();
             return true;
         }
         return false;
     }
 
-    private void handleObstacles(Surrounding surrounding, Ant ant){
+    private boolean handleObstacles(Surrounding surrounding, Ant ant){
         List<GameElement> listElements;
         switch (surrounding){
             case TOP:
             case BOTTOM:
                 listElements = ant.getSurroundings(Surrounding.RIGHT);
                 if(listElements.isEmpty()){
-                    executeMove(Direction.RIGHT, ant);
+                    return ant.moveInDirection(Direction.RIGHT);
                 }else{
-                    executeMove(Direction.LEFT, ant);
+                    return ant.moveInDirection(Direction.LEFT);
                 }
-                break;
             case LEFT:
             case RIGHT:
                 listElements = ant.getSurroundings(Surrounding.TOP);
                 if(listElements.isEmpty()){
-                    executeMove(Direction.UP, ant);
+                    return ant.moveInDirection(Direction.UP);
                 }else{
-                    executeMove(Direction.DOWN, ant);
+                    return ant.moveInDirection(Direction.DOWN);
                 }
-                break;
             default:
                 break;
         }
-
+        return false;
     }
 
-    private void handleFoodCollection(Ant ant, GameElement foodElement){
+    private boolean handleFoodCollection(Ant ant, GameElement foodElement){
         Food food = (Food) foodElement;
         int pickUpAmount = ant.pickUpFood(food);
 
         if(pickUpAmount > 0){
             // Switching mode to collecting mode
-            ant.getMemory()[0] = Memory.RETURN.ordinal();
+            ant.getMemory()[0] = Memory.COLLECTING.ordinal();
             //switching direction to opposite
             Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
             ant.getMemory()[1] = reversedDirection.ordinal();
-
-            List<Pheromone> surroundingPheromonesList = getSurroundingPheromonesAsList(ant);
-            if(!surroundingPheromonesList.isEmpty()){
-                Pheromone followUpTrace = surroundingPheromonesList.stream()
-                    .max((pheromone1, pheromones2) -> {
-                        if(pheromone1.getCurrentIntensity() == pheromones2.getCurrentIntensity()){
-                            return 0;
-                        } else if(pheromone1.getCurrentIntensity() > pheromones2.getCurrentIntensity()){
-                            return 1;
-                        }
-                        return -1;
-                    }).get();
-                ant.getMemory()[4] = followUpTrace.getPheromoneTraceId();
+            ant.getMemory()[3] = 0;
+            ant.getMemory()[4] = 0;
+            if(searchForFollowingTrace(ant)){
+                createNewTrace(ant, new int[] {1000,10000});
             }
-
-            createNewTrace(ant);
-            returnBehaviour(ant);
-            return;
+            collectingBehaviour(ant);
+            return true;
         }
+        return false;
         //scoutBehaviour(ant);
     }
 
-    private void returnBehaviour(Ant ant){
-
-        if(ant.getMemory()[4] != 0){
-            List<Pheromone> surroundingPheromonesList = getSurroundingPheromonesAsList(ant);
-            List<Pheromone> followingTrace = surroundingPheromonesList.stream()
-                .filter(pheromone -> pheromone.getPheromoneTraceId() == ant.getMemory()[4])
-                .collect(Collectors.toList());;
-            Pheromone latestPheromone = followingTrace.stream().max((pheromone1, pheromones2) -> {
-                if(pheromone1.getCurrentIntensity() == pheromones2.getCurrentIntensity()){
-                    return 0;
-                } else if(pheromone1.getCurrentIntensity() > pheromones2.getCurrentIntensity()){
-                    return 1;
-                }
-                return -1;
-            }).get();
-
-            executeMove(latestPheromone.getLocation(), ant);
-            //TODO Logik fertig machen
-
+    private boolean searchForFollowingTrace(Ant ant){
+        int[] idRange = {1000, 10000};
+        if(ant.getMemory()[0] == Memory.COLLECTING.ordinal()){
+            idRange[0] = 0;
+            idRange[1] = 1000;
         }
 
-        Direction lastMove = Direction.values()[ant.getMemory()[2]];
-        Direction targetDirection = Direction.values()[ant.getMemory()[1]];
+        List<Pheromone> surroundingPheromonesList = getSurroundingPheromonesAsList(ant);
 
-        if(lastMove != targetDirection){
-            if (!executeMove(targetDirection, ant)) {
-                List<GameElement> surroundings = ant.getSurroundings(translateDirection(targetDirection));
-                if (!(surroundings.isEmpty()) && surroundings.get(0) instanceof Border) {
-                    // Found not Food in this direction... switching direction
-                    ant.getMemory()[1] = getNewDirection(targetDirection).ordinal();
-                    returnBehaviour(ant);
-                } else if (!(surroundings.isEmpty()) && (surroundings.get(0) instanceof Obstacle || surroundings.get(0) instanceof Food)) {
-                    handleObstacles(translateDirection(targetDirection), ant);
-                } else if(!(surroundings.isEmpty()) && surroundings.get(0) instanceof AntHill){
-                    ant.depositFood();
-                    Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
-                    ant.getMemory()[1] = reversedDirection.ordinal();
-                    ant.getMemory()[0] = Memory.SCOUT.ordinal();
-                    scoutBehaviour(ant);
-                }
+        if(!surroundingPheromonesList.isEmpty()){
+            Optional<Pheromone> followUpTrace = surroundingPheromonesList.stream()
+                .filter(pheromone -> (pheromone.getPheromoneTraceId() >= idRange[0] && pheromone.getPheromoneTraceId() < idRange[1]
+                    && pheromone.getPheromoneTraceId() != ant.getMemory()[3]))
+                .min(Comparator.comparingInt(Pheromone::getCurrentIntensity));
+            if(followUpTrace.isPresent()){
+                ant.getMemory()[4] = followUpTrace.get().getPheromoneTraceId();
+                return true;
             }
-//            ant.addPheromone(1);
-            return;
-        }else{
-            moveInRandomDirection(targetDirection, ant);
+        }
+        return false;
+    }
+
+    private Direction reverseDirection(Direction dir) {
+        switch (dir) {
+            case UP: return Direction.DOWN;
+            case DOWN: return Direction.UP;
+            case LEFT: return Direction.RIGHT;
+            default: return Direction.LEFT;
         }
     }
 
-    private Direction reverseDirection(Direction direction){
-        switch (direction){
-            case UP:
-                return Direction.DOWN;
-            case RIGHT:
-                return Direction.LEFT;
-            case DOWN:
-                return Direction.UP;
-            default:
-                return Direction.RIGHT;
-        }
-    }
-
-    private void createNewTrace(Ant ant){
-        int traceID = random.nextInt(1, 1000);
+    private void createNewTrace(Ant ant, int[] bound){
+        int traceID = random.nextInt(bound[0], bound[1]);
         try{
             ant.createNewPheromoneTrace(traceID);
             // setting SET_TRACE mode...
-            //ant.addPheromone(1);
             ant.getMemory()[3] = traceID;
         }catch (TraceAlreadyExistsException e){
-            createNewTrace(ant);
+            createNewTrace(ant, bound);
         }
     }
 
@@ -317,9 +373,96 @@ public class SoftwareAgent1 extends Hivemind{
         return surroundingPheromonesList;
     }
 
+    private List<Pheromone> getPheromonesInTargetDirection(Ant ant){
+        // TODO logik zum bekommen von passenden x und y...
+        List<Pheromone> allPheromones = getSurroundingPheromonesAsList(ant);
+        int minX = 0;
+        int maxX = 0;
+        int minY = 0;
+        int maxY = 0;
+        switch (Direction.values()[ant.getMemory()[1]]){
+            case UP:
+                minX = ant.getLocation().getXCoordinate() - 1;
+                maxX = ant.getLocation().getXCoordinate() + 1;
+                minY = ant.getLocation().getYCoordinate();
+                maxY = ant.getLocation().getYCoordinate() + 1;
+                break;
+            case RIGHT:
+                minX = ant.getLocation().getXCoordinate();
+                maxX = ant.getLocation().getXCoordinate() + 1;
+                minY = ant.getLocation().getYCoordinate() - 1;
+                maxY = ant.getLocation().getYCoordinate() + 1;
+                break;
+            case DOWN:
+                minX = ant.getLocation().getXCoordinate() - 1;
+                maxX = ant.getLocation().getXCoordinate() + 1;
+                minY = ant.getLocation().getYCoordinate() - 1;
+                maxY = ant.getLocation().getYCoordinate();
+                break;
+            default:
+                minX = ant.getLocation().getXCoordinate() - 1;
+                maxX = ant.getLocation().getXCoordinate();
+                minY = ant.getLocation().getYCoordinate() - 1;
+                maxY = ant.getLocation().getYCoordinate() + 1;
+                break;
+        }
+        List<Pheromone> pheromonesInTargetDirection = new ArrayList<>();
+
+        int finalMinX = minX;
+        int finalMaxX = maxX;
+        int finalMinY = minY;
+        int finalMaxY = maxY;
+        allPheromones.forEach(pheromone -> {
+            int pX = pheromone.getLocation().getXCoordinate();
+            int pY = pheromone.getLocation().getYCoordinate();
+            if(pX >= finalMinX && pX <= finalMaxX && pY >= finalMinY && pY <= finalMaxY){
+                pheromonesInTargetDirection.add(pheromone);
+            }
+        });
+
+        return pheromonesInTargetDirection.stream().distinct().collect(Collectors.toList());
+    }
+
+    private List<GameElement> getSurroundingsAsList(Ant ant){
+        List<GameElement>[][] surroundings = ant.getSurroundings();
+        List<GameElement> surroundingsList = new ArrayList<>();
+
+        for (int i = 0; i < surroundings.length; i++) {
+            for (int j = 0; j < surroundings[i].length; j++) {
+                if(!surroundings[i][j].isEmpty()){
+                    surroundingsList.addAll(surroundings[i][j]);
+                }
+            }
+        }
+        return surroundingsList;
+    }
+
+    private void depositFood(Ant ant, AntHill antHill){
+        if(ant.depositFood()){
+            Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
+            ant.getMemory()[0] = Memory.SCOUT.ordinal();
+            ant.getMemory()[1] = reversedDirection.ordinal();
+            ant.getMemory()[3] = 0;
+            ant.getMemory()[4] = 0;
+            if(searchForFollowingTrace(ant)){
+                ant.getMemory()[0] = Memory.SCOUT.ordinal();
+                createNewTrace(ant, new int[] {1, 1000});
+            }
+            antBehaviour(ant);
+            return;
+        }
+        if(!moveToLocation(antHill.getLocation(), ant, 1)){
+            moveToLocation(antHill.getLocation(), ant, 2);
+        }
+    }
+
     @Override
     public void queenBehaviour(AntQueen queen) {
-
+//        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.5){
+//            queen.produceEggs(1);
+//        }else{
+//            queen.eat(10);
+//        }
     }
 
 }

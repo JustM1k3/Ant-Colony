@@ -40,6 +40,7 @@ public class Ant extends GameElement{
      */
     public boolean moveInDirection(Direction direction){
         if(hasMoved){
+            System.out.println("Already moved");
            return false;
         }
 
@@ -67,6 +68,7 @@ public class Ant extends GameElement{
             setLocation(destination);
             return true;
         }else{
+            System.out.println("Else Part");
             return false;
         }
     }
