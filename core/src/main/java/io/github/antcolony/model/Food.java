@@ -10,6 +10,9 @@ public class Food extends GameElement{
         this.foodAmount = foodAmount;
     }
 
+    /**
+     * reduces the amount of food in this field
+     * */
     public int reduceFood(int amount){
         if(amount <= foodAmount){
             foodAmount -= amount;

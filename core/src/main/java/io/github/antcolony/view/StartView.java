@@ -2,7 +2,6 @@ package io.github.antcolony.view;
 
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -10,13 +9,13 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.antcolony.MainGame;
 import io.github.antcolony.controller.Settings;
 
-public class StartScreen implements Screen {
+public class StartView implements Screen {
 
     private Stage stage;
     private Skin skin;
     private MainGame game;
 
-    public StartScreen(MainGame game) {
+    public StartView(MainGame game) {
         this.game = game;
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
@@ -41,7 +40,7 @@ public class StartScreen implements Screen {
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsScreen(game, StartScreen.this));
+                game.setScreen(new SettingsView(game, StartView.this));
             }
         });
 
@@ -75,7 +74,9 @@ public class StartScreen implements Screen {
 
     @Override
     public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
-    @Override public void show() {}
+    @Override public void show() {
+        Gdx.input.setInputProcessor(stage);
+    }
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}

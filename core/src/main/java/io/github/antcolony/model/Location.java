@@ -11,8 +11,6 @@ public class Location {
         this.yCoordinate = yCoordinate;
     }
 
-
-
     public Location(Location location){
         this.xCoordinate = location.xCoordinate;
         this.yCoordinate = location.getYCoordinate();
@@ -49,6 +47,9 @@ public class Location {
         this.yCoordinate = yCoordinate;
     }
 
+    /**
+     * @return the distance of this location to the other
+     * */
     public int getDistance(Location other){
         int xDistance = Math.abs(this.getXCoordinate() - other.getXCoordinate());
         int yDistance = Math.abs(this.getYCoordinate() - other.getYCoordinate());

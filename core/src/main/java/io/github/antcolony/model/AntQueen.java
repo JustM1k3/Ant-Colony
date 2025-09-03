@@ -23,7 +23,7 @@ public class AntQueen {
      *
      * @param amount The amount of food the Queen should consume in this round
      * @return The actual amount of food that the queen has eaten. (If there was less than the specified amount in the anthill,
-     * the queen will only eat the amount available in the anthill.
+     * the queen will only eat the amount available in the anthill.)
      * */
     public int eat(int amount){
         if(!alive){return 0;}
@@ -36,6 +36,9 @@ public class AntQueen {
         return foodUsed;
     }
 
+    /**
+     * each round the antQueen takes damage
+     * */
     protected void starve(){
         health -= DAMAGE_PER_ROUND;
         if(health <= 0){

@@ -1,6 +1,5 @@
 package io.github.antcolony.model;
 import io.github.antcolony.controller.Settings;
-import io.github.antcolony.controller.Statistics;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import org.apache.commons.collections4.MapIterator;
 import org.apache.commons.collections4.MultiValuedMap;
@@ -25,9 +24,6 @@ public class Map {
     private AntHill antHillB;
     private final Random random = new Random();
 
-
-
-
     @SuppressWarnings("unchecked")
     public Map(int xSize, int ySize, boolean empty){
         X_MAP_SIZE = xSize;
@@ -51,6 +47,9 @@ public class Map {
         return map[x][y];
     }
 
+    /**
+     * @return list of pheromones in a specific location
+     * */
     public List<Pheromone> getPheromones(int x, int y) throws MapOutOfBoundsException {
         ArrayList<Pheromone> pheromones = new ArrayList<>();
         if(y < 0 || x < 0 ||
@@ -61,10 +60,16 @@ public class Map {
         return pheromones;
     }
 
+    /**
+     * @return list of pheromones in a specific location
+     * */
     public List<Pheromone> getPheromones(Location location) throws MapOutOfBoundsException {
         return getPheromones(location.getXCoordinate(), location.getYCoordinate());
     }
 
+    /**
+     * adds a border to the empty map
+     * */
     private void initializeMap(){
         for(int i = 0; i < X_MAP_SIZE; i++){
             for(int j = 0; j < Y_MAP_SIZE; j++){
@@ -115,10 +120,10 @@ public class Map {
     //TODO Wenn zwei Cluster nah beieinander Spawnen, kann es dazu kommen, dass zwei Food Elemente auf einem Feld sind.
     // Sollen diese dann zu einem gemerged werden, oder soll das unterbunden werden damit quasi ein größerer Cluster entsteht?
     private void spawnFood(){
-        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 25.0);
+        int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 17.0);
 
         for(int i = 0; i < randomClusterSpots; i++){
-            int clusterSize = new Random().nextInt(0, X_MAP_SIZE*2);
+            int clusterSize = new Random().nextInt(0, (int)(X_MAP_SIZE * 1.25));
             Random rand = new Random();
             Location clusterLocation = new Location(rand.nextInt(1,X_MAP_SIZE-1), rand.nextInt(1,Y_MAP_SIZE-1));
             ArrayList<Location> cluster = buildCluster(clusterLocation, clusterSize);
@@ -131,8 +136,10 @@ public class Map {
     }
 
     /**
-     * Creates a compact cluster structure around the given location using a growth-based approach.
+     * Creates a cluster structure around the given location.
      * The cluster size determines the total number of locations in the cluster.
+     * The cluster size is dependent on the map size
+     * @return All locations of the cluster
      */
     private ArrayList<Location> buildCluster(Location location, int clusterSize) {
         ArrayList<Location> cluster = new ArrayList<>();
@@ -154,19 +161,7 @@ public class Map {
         while (cluster.size() < clusterSize && !candidates.isEmpty()) {
             // Pick a random location from the current candidates to expand from
             Location currentLocation = candidates.remove(random.nextInt(candidates.size()));
-            int x = currentLocation.getXCoordinate();
-            int y = currentLocation.getYCoordinate();
-
-            // Check the four cardinal neighbors (up, down, left, right)
-            Location[] neighbors = {
-                new Location(x + 1, y),
-                new Location(x - 1, y),
-                new Location(x, y + 1),
-                new Location(x, y - 1)
-            };
-
-            // Shuffle the neighbors to add some randomness to the cluster shape
-            List<Location> neighborList = Arrays.asList(neighbors);
+            List<Location> neighborList = getLocationList(currentLocation);
             Collections.shuffle(neighborList);
 
             for (Location neighbor : neighborList) {
@@ -189,6 +184,25 @@ public class Map {
         return cluster;
     }
 
+    /**
+     * @return all neighboring locations of a given location
+     * */
+    private static List<Location> getLocationList(Location currentLocation) {
+        int x = currentLocation.getXCoordinate();
+        int y = currentLocation.getYCoordinate();
+
+        // Check the four cardinal neighbors (up, down, left, right)
+        Location[] neighbors = {
+            new Location(x + 1, y),
+            new Location(x - 1, y),
+            new Location(x, y + 1),
+            new Location(x, y - 1)
+        };
+
+        // Shuffle the neighbors to add some randomness to the cluster shape
+        return Arrays.asList(neighbors);
+    }
+
     private boolean isLocationBorder(Location location){
         if(getField(location).isEmpty()){
             return false;
@@ -209,7 +223,7 @@ public class Map {
     }
 
     /**
-     * Anthills are now spawned in different quadrants. Anthills only spawn in places where there are no obstacles directly
+     * Anthills are spawned in different quadrants. Anthills only spawn in places where there are no obstacles directly
      * around them.
      * */
     private void spawnAntHills() {
@@ -257,6 +271,9 @@ public class Map {
         return false;
     }
 
+    /**
+     * splits the map into random quadrants in each of which one anthill can spawn
+     * */
     private int[] getRandomQuadrants(){
         int[] quadrants = new int[2];
         Random random = new Random();
@@ -345,6 +362,9 @@ public class Map {
     }
 
     //TODO kann man 100% schöner machen hab aber kb gerade
+    /**
+     * adds the newly hatched ants to the map
+     * */
     public void updateAntHills(){
         List<Ant> newAntsA = antHillA.update();
         List<Ant> newAntsB = antHillB.update();
