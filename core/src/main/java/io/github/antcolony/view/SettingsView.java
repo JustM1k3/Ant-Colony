@@ -12,14 +12,14 @@ import io.github.antcolony.MainGame;
 import io.github.antcolony.controller.GameScreen;
 import io.github.antcolony.controller.Settings;
 
-public class SettingsScreen implements Screen {
+public class SettingsView implements Screen {
 
     private Stage stage;
     private Skin skin;
     private final MainGame game;
     private final Screen previousScreen;
 
-    public SettingsScreen(MainGame game, Screen previousScreen) {
+    public SettingsView(MainGame game, Screen previousScreen) {
         this.game = game;
         this.previousScreen = previousScreen;
 
@@ -119,7 +119,7 @@ public class SettingsScreen implements Screen {
         quitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new StartScreen(game));
+                game.setScreen(new StartView(game));
                 dispose();
             }
         });

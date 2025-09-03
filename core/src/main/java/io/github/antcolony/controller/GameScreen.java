@@ -4,9 +4,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import io.github.antcolony.MainGame;
-import io.github.antcolony.view.GameOverScreen;
+import io.github.antcolony.view.GameOverView;
 import io.github.antcolony.view.MapView;
-import io.github.antcolony.view.SettingsScreen;
+import io.github.antcolony.view.SettingsView;
 
 public class GameScreen implements Screen {
 
@@ -44,7 +44,7 @@ public class GameScreen implements Screen {
 
         if (controller.isGameOver()) {
             String winnerName = getWinnerName();
-            game.setScreen(new GameOverScreen(game, winnerName, controller, statsA, statsB));
+            game.setScreen(new GameOverView(game, winnerName, controller, statsA, statsB));
             return;
         }
 
@@ -61,7 +61,7 @@ public class GameScreen implements Screen {
             if (!settingsOpen && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 settingsOpen = true;
                 setInputEnabled(false);
-                game.setScreen(new SettingsScreen(game, this));
+                game.setScreen(new SettingsView(game, this));
             }
         }
 

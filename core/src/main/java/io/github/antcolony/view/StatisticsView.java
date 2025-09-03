@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import io.github.antcolony.MainGame;
 import io.github.antcolony.controller.Statistics;
 
-public class StatisticsScreen implements Screen {
+public class StatisticsView implements Screen {
 
     private final MainGame game;
     private final Statistics statsA;
@@ -18,7 +18,7 @@ public class StatisticsScreen implements Screen {
     private SpriteBatch batch;
     private BitmapFont font;
 
-    public StatisticsScreen(MainGame game, Statistics statsA, Statistics statsB, Screen previousScreen) {
+    public StatisticsView(MainGame game, Statistics statsA, Statistics statsB, Screen previousScreen) {
         this.game = game;
         this.statsA = statsA;
         this.statsB = statsB;

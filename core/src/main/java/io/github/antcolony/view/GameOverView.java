@@ -13,7 +13,7 @@ import io.github.antcolony.MainGame;
 import io.github.antcolony.controller.GameController;
 import io.github.antcolony.controller.Statistics;
 
-public class GameOverScreen implements Screen {
+public class GameOverView implements Screen {
 
     private final MainGame game;
     private final Stage stage;
@@ -23,8 +23,8 @@ public class GameOverScreen implements Screen {
     private final Statistics statsA;
     private final Statistics statsB;
 
-    public GameOverScreen(MainGame game, String winnerName, GameController controller,
-                          Statistics statsA, Statistics statsB) {
+    public GameOverView(MainGame game, String winnerName, GameController controller,
+                        Statistics statsA, Statistics statsB) {
         this.game = game;
         this.winnerName = winnerName;
         this.controller = controller;
@@ -77,7 +77,7 @@ public class GameOverScreen implements Screen {
         quitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new StartScreen(game));
+                game.setScreen(new StartView(game));
                 dispose();
             }
         });

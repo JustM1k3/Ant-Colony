@@ -4,17 +4,16 @@ import com.badlogic.gdx.Game;
 import io.github.antcolony.controller.GameController;
 import io.github.antcolony.controller.GameScreen;
 import io.github.antcolony.controller.Settings;
-import io.github.antcolony.controller.Statistics;
 import io.github.antcolony.model.Map;
 import io.github.antcolony.view.MapView;
-import io.github.antcolony.view.StartScreen;
+import io.github.antcolony.view.StartView;
 
 
 public class MainGame extends Game {
 
     @Override
     public void create() {
-        setScreen(new StartScreen(this));
+        setScreen(new StartView(this));
     }
 
     public void startGame(Settings.Difficulty difficulty, Settings.Speed gameSpeed) {
