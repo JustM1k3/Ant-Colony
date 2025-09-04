@@ -110,6 +110,7 @@ public class SettingsView implements Screen {
                     gs.setInputEnabled(true);
                 }
                 game.setScreen(previousScreen);
+                GameScreen.resetSettingsOpen();
                 dispose();
             }
         });

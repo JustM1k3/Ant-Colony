@@ -17,7 +17,7 @@ public class GameScreen implements Screen {
     private final Statistics statsB;
 
     private boolean inputEnabled = true;
-    private boolean settingsOpen = false;
+    private static boolean settingsOpen = false;
     private float timeSinceLastUpdate = 0;
     private float UPDATE_INTERVAL;
 
@@ -87,4 +87,8 @@ public class GameScreen implements Screen {
     @Override public void resume() {}
     @Override public void hide() {}
     @Override public void dispose() { view.dispose(); }
+
+    public static void resetSettingsOpen(){
+        settingsOpen = false;
+    }
 }
