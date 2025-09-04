@@ -52,7 +52,7 @@ public class SoftwareAgent2 extends Hivemind{
         if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.3){
             queen.produceEggs(1);
         }else{
-            queen.eat(10);
+            queen.eat(5);
         }
     }
 
