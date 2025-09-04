@@ -150,12 +150,14 @@ public class SettingsView implements Screen {
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.5f, 0.8f, 0.3f, 1);
+        // Hintergrundfarbe #202025
+        Gdx.gl.glClearColor(0.125f, 0.125f, 0.145f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         stage.act(delta);
         stage.draw();
     }
+
 
     @Override
     public void dispose() {

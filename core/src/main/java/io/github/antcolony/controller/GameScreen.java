@@ -43,7 +43,12 @@ public class GameScreen implements Screen {
 
         if (controller.isGameOver()) {
             String winnerName = getWinnerName();
-            game.setScreen(new GameOverView(game, winnerName, controller, statsA, statsB));
+            game.setScreen(new GameOverView(
+                game,
+                winnerName,
+                controller.getColonyOneStatistics(),
+                controller.getColonyTwoStatistics()
+            ));
             return;
         }
 
