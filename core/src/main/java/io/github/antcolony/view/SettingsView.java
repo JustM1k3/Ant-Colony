@@ -99,7 +99,14 @@ public class SettingsView implements Screen {
         CheckBox pherCheck = new CheckBox("", skin);
         table.add(pherLabel).pad(10);
         table.add(pherCheck).pad(10).row();
-        // TODO: Pheromone Anzeige implementieren
+        pherCheck.setChecked(Settings.getPheromoneVisibility());
+        pherCheck.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Settings.togglePheromoneVisibility();
+                pherCheck.setChecked(Settings.getPheromoneVisibility());
+            }
+        });
 
         TextButton backButton = new TextButton("Back", buttonStyle);
         backButton.addListener(new ClickListener() {
