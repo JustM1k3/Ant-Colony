@@ -52,6 +52,7 @@ public class SoftwareAgent1 extends Hivemind{
             // Setting the "Ant mode"
             ant.getMemory()[0] = Memory.SCOUT.ordinal();
             ant.getMemory()[1] = random.nextInt(4);
+            ant.getMemory()[5] = Pheromone.INITIAL_INTENSITY/Pheromone.DILUTION_RATE;
             createNewTrace(ant, new int[] {1,1000}); // creating "TO_HOME" Pheromones
         }
         if(ant.getMemory()[0] == Memory.SCOUT.ordinal()) {
@@ -63,7 +64,13 @@ public class SoftwareAgent1 extends Hivemind{
             followTrace(ant);
         }
 
+        if(ant.getMemory()[5] == 0){
+            ant.getMemory()[3] = 0;
+            ant.getMemory()[5] = Pheromone.INITIAL_INTENSITY/Pheromone.DILUTION_RATE;
+        }
+
         if(ant.getMemory()[3] != 0){
+            ant.getMemory()[5] = ant.getMemory()[5] - 1;
             ant.addPheromone(ant.getMemory()[3]);
         }
     }
@@ -156,7 +163,7 @@ public class SoftwareAgent1 extends Hivemind{
                 }
             }
         }else{
-            //ant.getMemory()[3] = 0;
+            ant.getMemory()[3] = 0;
             ant.getMemory()[4] = 0;
             executeMove(ant);
         }
@@ -358,6 +365,7 @@ public class SoftwareAgent1 extends Hivemind{
         try{
             ant.createNewPheromoneTrace(traceID);
             // setting SET_TRACE mode...
+            ant.getMemory()[5] = Pheromone.INITIAL_INTENSITY/Pheromone.DILUTION_RATE;
             ant.getMemory()[3] = traceID;
         }catch (TraceAlreadyExistsException e){
             createNewTrace(ant, bound);
