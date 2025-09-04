@@ -1,4 +1,4 @@
-package io.github.antcolony;
+package io.github.antcolony.controller;
 
 import com.badlogic.gdx.Game;
 import io.github.antcolony.controller.GameController;
