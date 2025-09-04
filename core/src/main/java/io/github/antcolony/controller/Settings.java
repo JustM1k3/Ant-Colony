@@ -30,7 +30,7 @@ public class Settings {
                 antQueenFoodPerEgg = 30;
                 queenMaxHP = 100;
                 queenDamagePerRound = 3;
-                initialAntAmountPerColony = 75;
+                initialAntAmountPerColony = 1;
                 eggHatchTime = 20;
                 showPheromones = true;
                 break;

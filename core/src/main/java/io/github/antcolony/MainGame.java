@@ -13,13 +13,12 @@ public class MainGame extends Game {
 
     @Override
     public void create() {
+        Settings.setDifficulty(Settings.Difficulty.EASY);
+        Settings.setGameSpeed(Settings.Speed.NORMAL);
         setScreen(new StartView(this));
     }
 
-    public void startGame(Settings.Difficulty difficulty, Settings.Speed gameSpeed) {
-
-        Settings.setDifficulty(difficulty);
-        Settings.setGameSpeed(gameSpeed);
+    public void startGame() {
 
         Map model = new Map(200, 200, false);
         GameController controller = new GameController(model);

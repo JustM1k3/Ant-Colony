@@ -63,21 +63,43 @@ public class SettingsView implements Screen {
         Label modeLabel = new Label("Game Mode:", labelStyle);
         SelectBox<String> modeBox = new SelectBox<>(skin);
         modeBox.setItems("Easy", "Normal", "Hard");
-        table.add(modeLabel).pad(10);
-        table.add(modeBox).pad(10).row();
+
+        Settings.Difficulty currentDifficulty = Settings.getDifficulty();
+
+        if (currentDifficulty == null) {
+            currentDifficulty = Settings.Difficulty.EASY;
+            Settings.setDifficulty(currentDifficulty);
+        }
+
+        switch (currentDifficulty) {
+            case EASY:
+                modeBox.setSelected("Easy");
+                break;
+            case MEDIUM:
+                modeBox.setSelected("Normal");
+                break;
+            case HARD:
+                modeBox.setSelected("Hard");
+                break;
+        }
+
         modeBox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 String selected = modeBox.getSelected();
-                if (selected.equals("Easy")) {
+                if ("Easy".equals(selected)) {
                     Settings.setDifficulty(Settings.Difficulty.EASY);
-                } else if (selected.equals("Normal")) {
+                } else if ("Normal".equals(selected)) {
                     Settings.setDifficulty(Settings.Difficulty.MEDIUM);
-                } else if (selected.equals("Hard")) {
+                } else if ("Hard".equals(selected)) {
                     Settings.setDifficulty(Settings.Difficulty.HARD);
                 }
             }
         });
+
+        table.add(modeLabel).pad(10);
+        table.add(modeBox).pad(10).row();
+
 
         Label resLabel = new Label("Resolution:", labelStyle);
         SelectBox<String> resBox = new SelectBox<>(skin);
