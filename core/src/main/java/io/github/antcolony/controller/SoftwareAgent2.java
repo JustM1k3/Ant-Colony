@@ -1,6 +1,5 @@
 package io.github.antcolony.controller;
 
-import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.exceptions.TraceDoesNotExistException;
 import io.github.antcolony.model.*;
 import java.util.*;
@@ -14,119 +13,35 @@ public class SoftwareAgent2 extends Hivemind{
     }
 
     public enum memory {
-        INIT, SCOUTING, CARRY_BACK, AT_BORDER, SEES_FOOD, FOLLOW_PHEROMONE, CREATE_TRACE
+        INIT, SCOUTING, CARRY_BACK, AT_BORDER, SEES_FOOD, FOLLOW_PHEROMONE, CREATE_TRACE, RETURN_HOME
     }
 
     @Override
     public void antBehaviour(Ant ant) {
         switch (memory.values()[ant.getMemory()[0]]){
             case INIT:
-                ant.getMemory()[0] = memory.SCOUTING.ordinal();
-                int scoutingDirection = random.nextInt(4);
-                ant.getMemory()[1] = scoutingDirection;
+                initBehaviour(ant);
                 break;
             case SCOUTING:
-                int spread = random.nextInt(100);
-                //spread ants out
-                if(spread < 80) {
-                    ant.moveInDirection(Direction.values()[ant.getMemory()[1]]);
-                    moveInRandomDirection(ant);
-                } else{
-                    moveInRandomDirection(ant);
-                }
-                //set behaviour to border behaviour
-                if(!ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).isEmpty()) {
-                    if (ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).get(0) instanceof Border) {
-                        ant.getMemory()[0] = memory.AT_BORDER.ordinal();
-                    }
-                }
-                //ant sees food
-                if (doesAntSeeFood(ant)) return;
-                for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
-                    for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
-                        if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
-                            ant.getMemory()[0] = memory.FOLLOW_PHEROMONE.ordinal();
-                            return;
-                        }
-                    }
-                }
+                scoutingBehaviour(ant);
             break;
             case AT_BORDER:
-                int newScoutingDirection = random.nextInt(4);
-                ant.getMemory()[1] = newScoutingDirection;
-                ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                atBorderBehaviour(ant);
             break;
             case SEES_FOOD:
-                for(int i = 0; i < ant.getSurroundings().length; i++){
-                    for(int j = 0; j < ant.getSurroundings().length; j++){
-                        if(!ant.getSurroundings()[i][j].isEmpty()){
-                            if(ant.getSurroundings()[i][j].get(0) instanceof Food){
-                                Food food = (Food) ant.getSurroundings()[i][j].get(0);
-                                Location foodLocation = new Location(food.getLocation());
-                                ant.moveToward(foodLocation);
-                                moveInRandomDirection(ant);
-                                ant.pickUpFood(food);
-                                ant.getMemory()[0] = memory.CREATE_TRACE.ordinal();
-                                return;
-                            }
-                        }
-                    }
-                }
-                ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                seesFoodBehaviour(ant);
             break;
             case CREATE_TRACE:
-                int traceId = ant.createNewPheromoneTrace();
-                ant.getMemory()[2] = traceId;
-                ant.addPheromone(traceId);
-                ant.getMemory()[0] = memory.CARRY_BACK.ordinal();
-                ant.moveToward(ant.getAntHillLocation());
-                moveInRandomDirection(ant);
+                createTrace(ant);
                 break;
             case CARRY_BACK:
-                try{
-                    ant.addPheromone(ant.getMemory()[2]);
-                }catch (TraceDoesNotExistException e){
-                    int newTraceId = ant.createNewPheromoneTrace();
-                    ant.addPheromone(newTraceId);
-                }
-                ant.moveToward(ant.getAntHillLocation());
-                moveInRandomDirection(ant);
-                //is ant at antHill?
-                for(int i = 0; i < ant.getSurroundings().length; i++){
-                    for(int j = 0; j < ant.getSurroundings().length; j++){
-                        if(!ant.getSurroundings()[i][j].isEmpty()){
-                            if(ant.getSurroundings()[i][j].get(0) instanceof AntHill){
-                                if(ant.depositFood()){
-                                    ant.getMemory()[0] = memory.INIT.ordinal();
-                                }
-                            }
-                        }
-                    }
-                }
+                carryBackBehaviour(ant);
             break;
             case FOLLOW_PHEROMONE:
-                if (doesAntSeeFood(ant)) return;
-                LinkedList<Pheromone> closePheromones = new LinkedList<>();
-                for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
-                    for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
-                        if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
-                            closePheromones.add(ant.getSurroundingPheromones()[i][j].get(0));
-                        }
-                    }
-                }
-                if(closePheromones.isEmpty()){
-                    ant.getMemory()[0] = memory.SCOUTING.ordinal();
-                    return;
-                }
-                closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getAntHillLocation())));
-                Pheromone farthestPheromone = closePheromones.getLast();
-                if(farthestPheromone.getLocation().getDistance(ant.getAntHillLocation()) <= ant.getLocation().getDistance(ant.getAntHillLocation())){
-                     ant.getMemory()[1] = random.nextInt(Direction.values().length);
-                     ant.getMemory()[0] = memory.SCOUTING.ordinal();
-                    return;
-                }
-                ant.moveToward(farthestPheromone.getLocation());
-                moveInRandomDirection(ant);
+                followPheromoneBehaviour(ant);
+                break;
+            case RETURN_HOME:
+                returnHomeBehaviour(ant);
                 break;
             default:
                 break;
@@ -134,7 +49,7 @@ public class SoftwareAgent2 extends Hivemind{
     }
     @Override
     public void queenBehaviour(AntQueen queen) {
-        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.5){
+        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.3){
             queen.produceEggs(1);
         }else{
             queen.eat(10);
@@ -156,6 +71,146 @@ public class SoftwareAgent2 extends Hivemind{
     }
     private void moveInRandomDirection(Ant ant){
         ant.moveInDirection(Direction.values()[random.nextInt(Direction.values().length)]);
+    }
+    private void initBehaviour(Ant ant){
+        ant.getMemory()[0] = memory.SCOUTING.ordinal();
+        int scoutingDirection = random.nextInt(4);
+        ant.getMemory()[1] = scoutingDirection;
+    }
+
+    private void scoutingBehaviour(Ant ant){
+        int spread = random.nextInt(100);
+        //spread ants out
+        if(spread < 80) {
+            ant.moveInDirection(Direction.values()[ant.getMemory()[1]]);
+            moveInRandomDirection(ant);
+        } else{
+            moveInRandomDirection(ant);
+        }
+        //set behaviour to border behaviour
+        if(!ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).isEmpty()) {
+            if (ant.getSurroundings(Surrounding.values()[ant.getMemory()[1]]).get(0) instanceof Border) {
+                ant.getMemory()[0] = memory.AT_BORDER.ordinal();
+            }
+        }
+        //ant sees food
+        if (doesAntSeeFood(ant)) return;
+        for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
+            for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
+                if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
+                    ant.getMemory()[0] = memory.FOLLOW_PHEROMONE.ordinal();
+                    return;
+                }
+            }
+        }
+    }
+
+    private void createTrace(Ant ant){
+        int traceId = ant.createNewPheromoneTrace();
+        ant.getMemory()[2] = traceId;
+        ant.addPheromone(traceId);
+        ant.getMemory()[0] = memory.CARRY_BACK.ordinal();
+        ant.moveToward(ant.getAntHillLocation());
+        moveInRandomDirection(ant);
+    }
+
+    private void atBorderBehaviour(Ant ant){
+        if(random.nextInt(2) == 0) {
+            int newScoutingDirection = random.nextInt(4);
+            ant.getMemory()[1] = newScoutingDirection;
+            ant.getMemory()[0] = memory.SCOUTING.ordinal();
+        }else{
+            ant.moveToward(ant.getAntHillLocation());
+            ant.getMemory()[0] = memory.RETURN_HOME.ordinal();
+        }
+    }
+
+    private void seesFoodBehaviour(Ant ant){
+        for(int i = 0; i < ant.getSurroundings().length; i++){
+            for(int j = 0; j < ant.getSurroundings().length; j++){
+                if(!ant.getSurroundings()[i][j].isEmpty()){
+                    if(ant.getSurroundings()[i][j].get(0) instanceof Food){
+                        Food food = (Food) ant.getSurroundings()[i][j].get(0);
+                        Location foodLocation = new Location(food.getLocation());
+                        ant.moveToward(foodLocation);
+                        moveInRandomDirection(ant);
+                        ant.pickUpFood(food);
+                        ant.getMemory()[0] = memory.CREATE_TRACE.ordinal();
+                        return;
+                    }
+                }
+            }
+        }
+        ant.getMemory()[0] = memory.SCOUTING.ordinal();
+    }
+
+    private void returnHomeBehaviour(Ant ant){
+        ant.moveToward(ant.getAntHillLocation());
+        moveInRandomDirection(ant);
+        for(int i = 0; i < ant.getSurroundings().length; i++){
+            for(int j = 0; j < ant.getSurroundings().length; j++){
+                if(!ant.getSurroundings()[i][j].isEmpty()){
+                    if(ant.getLocation().getDistance(ant.getAntHillLocation()) == 0){
+                        ant.getMemory()[0] = memory.SCOUTING.ordinal();
+                        int scoutingDirection = random.nextInt(4);
+                        ant.getMemory()[1] = scoutingDirection;
+                    }
+                }
+            }
+        }
+    }
+
+    private void carryBackBehaviour(Ant ant){
+        tryToPlacePheromone(ant);
+        ant.moveToward(ant.getAntHillLocation());
+        moveInRandomDirection(ant);
+        //is ant at antHill?
+        for(int i = 0; i < ant.getSurroundings().length; i++){
+            for(int j = 0; j < ant.getSurroundings().length; j++){
+                if(!ant.getSurroundings()[i][j].isEmpty()){
+                    if(ant.getSurroundings()[i][j].get(0) instanceof AntHill){
+                        if(ant.depositFood()){
+                            tryToPlacePheromone(ant);
+                            ant.getMemory()[0] = memory.INIT.ordinal();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void tryToPlacePheromone(Ant ant){
+        try{
+            ant.addPheromone(ant.getMemory()[2]);
+        }catch (TraceDoesNotExistException e){
+            int newTraceId = ant.createNewPheromoneTrace();
+            ant.addPheromone(newTraceId);
+        }
+    }
+
+    private void followPheromoneBehaviour(Ant ant){
+        if (doesAntSeeFood(ant)) return;
+        LinkedList<Pheromone> closePheromones = new LinkedList<>();
+        for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
+            for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
+                if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
+                    closePheromones.add(ant.getSurroundingPheromones()[i][j].get(0));
+                }
+            }
+        }
+        if(closePheromones.isEmpty()){
+            ant.getMemory()[0] = memory.SCOUTING.ordinal();
+            return;
+        }
+        closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getAntHillLocation())));
+        Pheromone farthestPheromone = closePheromones.getLast();
+        if(farthestPheromone.getLocation().getDistance(ant.getAntHillLocation()) <= ant.getLocation().getDistance(ant.getAntHillLocation())){
+            ant.getMemory()[1] = random.nextInt(Direction.values().length);
+            ant.getMemory()[0] = memory.SCOUTING.ordinal();
+            return;
+        }
+        ant.moveToward(farthestPheromone.getLocation());
+        moveInRandomDirection(ant);
     }
 }
 

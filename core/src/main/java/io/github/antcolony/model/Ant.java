@@ -2,9 +2,7 @@ package io.github.antcolony.model;
 
 import io.github.antcolony.controller.Settings;
 import io.github.antcolony.exceptions.*;
-
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
