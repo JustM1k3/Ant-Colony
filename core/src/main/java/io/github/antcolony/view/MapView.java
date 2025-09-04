@@ -1,144 +1,113 @@
 package io.github.antcolony.view;
 
-import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
-import com.badlogic.gdx.utils.Null;
 import io.github.antcolony.controller.Settings;
 import io.github.antcolony.model.*;
 
-import java.util.Random;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MapView{
 
     OrthographicCamera camera;
     private TiledMap map;
     private TiledMapRenderer renderer;
+    private final io.github.antcolony.model.Map gameMap;
 
-    private final Texture backgroundTexture = new Texture(Gdx.files.internal("ui/MapTextures/background.png"));
-    private final Texture ant1Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant1.png"));
-    private final Texture ant2Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant2.png"));
-    private final Texture pheromone1Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant1Pheromone.png"));
-    private final Texture pheromone2Texture = new Texture(Gdx.files.internal("ui/MapTextures/ant2Pheromone.png"));
-    private final Texture foodTexture = new Texture(Gdx.files.internal("ui/MapTextures/food.png"));
-    private final Texture obstacleTexture = new Texture(Gdx.files.internal("ui/MapTextures/obstacle.png"));
-    private final Texture borderTexture = new Texture(Gdx.files.internal("ui/MapTextures/border.png"));
-    private final Texture antHillTexture = new Texture(Gdx.files.internal("ui/MapTextures/antHill.png"));
 
-    private final Map gameMap;
-    TiledMapTileLayer backgroundLayer;
-    TiledMapTileLayer foodLayer;
-    TiledMapTileLayer pheromoneLayer;
-    TiledMapTileLayer antLayer;
-    TiledMapTileLayer obstacleLayer;
-    TextureRegion backgroundRegion = new TextureRegion(backgroundTexture);
-    StaticTiledMapTile backgroundTile = new StaticTiledMapTile(backgroundRegion);
-    TextureRegion ant1Region = new TextureRegion(ant1Texture);
-    StaticTiledMapTile ant1Tile = new StaticTiledMapTile(ant1Region);
-    TextureRegion pheromone1Region = new TextureRegion(pheromone1Texture);
-    StaticTiledMapTile pheromone1Tile = new StaticTiledMapTile(pheromone1Region);
-    TextureRegion ant2Region = new TextureRegion(ant2Texture);
-    StaticTiledMapTile ant2Tile = new StaticTiledMapTile(ant2Region);
-    TextureRegion pheromone2Region = new TextureRegion(pheromone2Texture);
-    StaticTiledMapTile pheromone2Tile = new StaticTiledMapTile(pheromone2Region);
-    TextureRegion foodRegion = new TextureRegion(foodTexture);
-    StaticTiledMapTile foodTile = new StaticTiledMapTile(foodRegion);
+    private final TiledMapTileLayer backgroundLayer;
+    private final TiledMapTileLayer obstacleLayer;
+    private TiledMapTileLayer foodLayer;
+    private TiledMapTileLayer pheromoneLayer;
+    private TiledMapTileLayer antLayer;
 
-    TextureRegion obstacleRegion = new TextureRegion(obstacleTexture);
-    StaticTiledMapTile obstacleTile = new StaticTiledMapTile(obstacleRegion);
-    TextureRegion borderRegion = new TextureRegion(borderTexture);
-    StaticTiledMapTile borderTile = new StaticTiledMapTile(borderRegion);
-    TextureRegion antHillRegion = new TextureRegion(antHillTexture);
-    StaticTiledMapTile antHillTile = new StaticTiledMapTile(antHillRegion);
+
+    private final Map<String, Texture> textures = new HashMap<>();
+    private final Map<String, StaticTiledMapTile> tiles = new HashMap<>();
 
     private static final int TILE_SIZE = 32;
     private final int WIDTH_IN_TILES;
     private final int HEIGHT_IN_TILES;
 
-    public MapView(Map gameMap){
+    public MapView(io.github.antcolony.model.Map gameMap){
         super();
         this.gameMap = gameMap;
         WIDTH_IN_TILES = gameMap.getX_MAP_SIZE();
         HEIGHT_IN_TILES = gameMap.getY_MAP_SIZE();
+        this.backgroundLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        this.obstacleLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        this.foodLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        this.pheromoneLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
+        this.antLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
     }
 
     public void create(){
-
+        loadAssets();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, WIDTH_IN_TILES*TILE_SIZE, HEIGHT_IN_TILES*TILE_SIZE);
 
-
-        int widthInTiles = gameMap.getX_MAP_SIZE();
-        int heightInTiles = gameMap.getY_MAP_SIZE();
-
         map = new TiledMap();
-        backgroundLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
-        foodLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
-        pheromoneLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
-        antLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
-        obstacleLayer = new TiledMapTileLayer(widthInTiles, heightInTiles, TILE_SIZE, TILE_SIZE);
-
-        for(int x = 0; x < widthInTiles; x++) {
-            for (int y = 0; y < heightInTiles; y++) {
-                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-                cell.setTile(backgroundTile);
-                backgroundLayer.setCell(x, y, cell);
-
-                for(GameElement element: gameMap.getField(x,y)){
-                    if(element instanceof Ant){
-                        TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
-                        if(((Ant) element).getColonyID() == 0){
-                            antCell.setTile(ant1Tile);
-                        }else{
-                            antCell.setTile(ant2Tile);
-                        }
-                        antLayer.setCell(x, y, antCell);
-                    }else if(element instanceof Food){
-                        TiledMapTileLayer.Cell foodCell = new TiledMapTileLayer.Cell();
-                        foodCell.setTile(foodTile);
-                        foodLayer.setCell(x, y, foodCell);
-                    }else if(element instanceof Obstacle){
-                        TiledMapTileLayer.Cell obstacleCell = new TiledMapTileLayer.Cell();
-                        obstacleCell.setTile(obstacleTile);
-                        obstacleLayer.setCell(x, y, obstacleCell);
-                    }else if(element instanceof Border){
-                        TiledMapTileLayer.Cell borderCell = new TiledMapTileLayer.Cell();
-                        borderCell.setTile(borderTile);
-                        obstacleLayer.setCell(x, y, borderCell);
-                    }else if(element instanceof AntHill){
-                        TiledMapTileLayer.Cell antHillCell = new TiledMapTileLayer.Cell();
-                        antHillCell.setTile(antHillTile);
-                        obstacleLayer.setCell(x, y, antHillCell);
-                    }else if(element instanceof Pheromone){
-                        Pheromone pheromone = (Pheromone) element;
-                        TiledMapTileLayer.Cell pheromoneCell = new TiledMapTileLayer.Cell();
-
-                        if(pheromone.getColonyID() == 0){
-                            pheromoneCell.setTile(pheromone1Tile);
-                        }else{
-                            pheromoneCell.setTile(pheromone2Tile);
-                        }
-                        pheromoneLayer.setCell(x, y, pheromoneCell);
-                    }
-                }
-            }
-        }
 
         map.getLayers().add(backgroundLayer);
         map.getLayers().add(foodLayer);
         map.getLayers().add(pheromoneLayer);
         map.getLayers().add(antLayer);
         map.getLayers().add(obstacleLayer);
+
+        drawStaticElements();
+
         renderer = new OrthogonalTiledMapRenderer(map);
+    }
+
+    private void loadAssets() {
+        textures.put("background", new Texture(Gdx.files.internal("ui/MapTextures/background.png")));
+        textures.put("ant1", new Texture(Gdx.files.internal("ui/MapTextures/ant1.png")));
+        textures.put("ant2", new Texture(Gdx.files.internal("ui/MapTextures/ant2.png")));
+        textures.put("pheromone1", new Texture(Gdx.files.internal("ui/MapTextures/ant1Pheromone.png")));
+        textures.put("pheromone2", new Texture(Gdx.files.internal("ui/MapTextures/ant2Pheromone.png")));
+        textures.put("food", new Texture(Gdx.files.internal("ui/MapTextures/food.png")));
+        textures.put("obstacle", new Texture(Gdx.files.internal("ui/MapTextures/obstacle.png")));
+        textures.put("border", new Texture(Gdx.files.internal("ui/MapTextures/border.png")));
+        textures.put("antHill", new Texture(Gdx.files.internal("ui/MapTextures/antHill.png")));
+
+        textures.forEach((key, value) -> tiles.put(key, new StaticTiledMapTile(new TextureRegion(value))));
+    }
+
+    private void drawStaticElements() {
+        for (int x = 0; x < gameMap.getX_MAP_SIZE(); x++) {
+            for (int y = 0; y < gameMap.getY_MAP_SIZE(); y++) {
+                // Draw background for all cells
+                TiledMapTileLayer.Cell backgroundCell = new TiledMapTileLayer.Cell();
+                backgroundCell.setTile(tiles.get("background"));
+                backgroundLayer.setCell(x, y, backgroundCell);
+
+                // Draw static elements (obstacles, etc.)
+                for (GameElement element : gameMap.getField(x, y)) {
+                    if (element instanceof Obstacle) {
+                        setCell(obstacleLayer, x, y, "obstacle");
+                    } else if (element instanceof Border) {
+                        setCell(obstacleLayer, x, y, "border");
+                    } else if (element instanceof AntHill) {
+                        setCell(obstacleLayer, x, y, "antHill");
+                    }
+                }
+            }
+        }
+    }
+
+    private void setCell(TiledMapTileLayer layer, int x, int y, String tileName) {
+        TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+        cell.setTile(tiles.get(tileName));
+        layer.setCell(x, y, cell);
     }
 
     public void updateMap() {
@@ -151,40 +120,25 @@ public class MapView{
         foodLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
         pheromoneLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
 
-        for (int x = 0; x < WIDTH_IN_TILES; x++) {
-            for (int y = 0; y < HEIGHT_IN_TILES; y++) {
+        for (int x = 0; x < gameMap.getX_MAP_SIZE(); x++) {
+            for (int y = 0; y < gameMap.getY_MAP_SIZE(); y++) {
                 for (GameElement element : gameMap.getField(x, y)) {
                     if (element instanceof Ant) {
-                        TiledMapTileLayer.Cell antCell = new TiledMapTileLayer.Cell();
-                        if(((Ant) element).getColonyID() == 0){
-                            antCell.setTile(ant1Tile);
-                        }else{
-                            antCell.setTile(ant2Tile);
-                        }
-                        antLayer.setCell(x, y, antCell);
-                    }else if(element instanceof Food){
-                        TiledMapTileLayer.Cell foodCell = new TiledMapTileLayer.Cell();
-                        foodCell.setTile(foodTile);
-                        foodLayer.setCell(x, y, foodCell);
-                    }else if(element instanceof Pheromone){
-                        Pheromone pheromone = (Pheromone) element;
-                        TiledMapTileLayer.Cell pheromoneCell = new TiledMapTileLayer.Cell();
-
-                        if(pheromone.getColonyID() == 0){
-                            pheromoneCell.setTile(pheromone1Tile);
-                        }else{
-                            pheromoneCell.setTile(pheromone2Tile);
-                        }
-                        pheromoneLayer.setCell(x, y, pheromoneCell);
+                        String tileName = (((Ant) element).getColonyID() == 0) ? "ant1" : "ant2";
+                        setCell(antLayer, x, y, tileName);
+                    } else if (element instanceof Food) {
+                        setCell(foodLayer, x, y, "food");
+                    } else if (element instanceof Pheromone) {
+                        String tileName = (((Pheromone) element).getColonyID() == 0) ? "pheromone1" : "pheromone2";
+                        setCell(pheromoneLayer, x, y, tileName);
                     }
                 }
             }
         }
 
         map.getLayers().add(foodLayer);
-        if(Settings.getPheromoneVisibility()){
-            map.getLayers().add(pheromoneLayer);
-        }
+        map.getLayers().add(pheromoneLayer);
+        pheromoneLayer.setVisible(Settings.getPheromoneVisibility());
         map.getLayers().add(antLayer);
     }
     public void render() {
@@ -195,7 +149,7 @@ public class MapView{
     }
 
     public void dispose() {
-        backgroundTexture.dispose();
         map.dispose();
+        textures.values().forEach(Texture::dispose);
     }
 }
