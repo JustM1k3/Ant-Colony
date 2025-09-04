@@ -6,7 +6,7 @@ import io.github.antcolony.view.MapView;
 import java.util.ArrayList;
 
 public class GameController {
-    private static final int MAX_ROUND_COUNT = 5000;
+    private static final int MAX_ROUND_COUNT = 50;
     private final Map map;
     //private MapView mapView;
     private boolean gameOver = false;
