@@ -3,7 +3,6 @@ package io.github.antcolony.controller;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import io.github.antcolony.MainGame;
 import io.github.antcolony.view.GameOverView;
 import io.github.antcolony.view.MapView;
 import io.github.antcolony.view.SettingsView;

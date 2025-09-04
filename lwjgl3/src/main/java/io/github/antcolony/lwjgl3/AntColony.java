@@ -2,12 +2,10 @@ package io.github.antcolony.lwjgl3;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import io.github.antcolony.MainGame;
-import io.github.antcolony.controller.GameController;
-import io.github.antcolony.model.Map;
+import io.github.antcolony.controller.MainGame;
 
 /** Launches the desktop (LWJGL3) application. */
-public class Lwjgl3Launcher {
+public class AntColony {
 
     public static void main(String[] args) {
 
