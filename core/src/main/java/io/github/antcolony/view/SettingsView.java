@@ -65,37 +65,29 @@ public class SettingsView implements Screen {
         modeBox.setItems("Easy", "Normal", "Hard");
 
         Settings.Difficulty currentDifficulty = Settings.getDifficulty();
-
         if (currentDifficulty == null) {
             currentDifficulty = Settings.Difficulty.EASY;
             Settings.setDifficulty(currentDifficulty);
         }
 
         switch (currentDifficulty) {
-            case EASY:
-                modeBox.setSelected("Easy");
-                break;
-            case MEDIUM:
-                modeBox.setSelected("Normal");
-                break;
-            case HARD:
-                modeBox.setSelected("Hard");
-                break;
+            case EASY: modeBox.setSelected("Easy"); break;
+            case MEDIUM: modeBox.setSelected("Normal"); break;
+            case HARD: modeBox.setSelected("Hard"); break;
         }
-
-        modeBox.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                String selected = modeBox.getSelected();
-                if ("Easy".equals(selected)) {
-                    Settings.setDifficulty(Settings.Difficulty.EASY);
-                } else if ("Normal".equals(selected)) {
-                    Settings.setDifficulty(Settings.Difficulty.MEDIUM);
-                } else if ("Hard".equals(selected)) {
-                    Settings.setDifficulty(Settings.Difficulty.HARD);
+        if (previousScreen instanceof GameScreen) {
+            modeBox.setDisabled(true);
+        } else {
+            modeBox.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    String selected = modeBox.getSelected();
+                    if ("Easy".equals(selected)) Settings.setDifficulty(Settings.Difficulty.EASY);
+                    else if ("Normal".equals(selected)) Settings.setDifficulty(Settings.Difficulty.MEDIUM);
+                    else if ("Hard".equals(selected)) Settings.setDifficulty(Settings.Difficulty.HARD);
                 }
-            }
-        });
+            });
+        }
 
         table.add(modeLabel).pad(10);
         table.add(modeBox).pad(10).row();
