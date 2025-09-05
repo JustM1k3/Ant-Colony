@@ -7,9 +7,9 @@ package io.github.antcolony.model;
  * */
 public class AntQueen {
     private boolean alive = true;
-    private static final int FOOD_PER_EGG = Settings.getAntQueenFoodPerEgg();
-    public static final int QUEEN_MAX_HP = Settings.getQueenMaxHP();
-    private static final int DAMAGE_PER_ROUND = Settings.getQueenDamagePerRound();
+    private final int FOOD_PER_EGG = Settings.getAntQueenFoodPerEgg();
+    public final int QUEEN_MAX_HP = Settings.getQueenMaxHP();
+    private final int DAMAGE_PER_ROUND = Settings.getQueenDamagePerRound();
     private int health = QUEEN_MAX_HP;
     private final AntHill antHill;
     public AntQueen(AntHill antHill){

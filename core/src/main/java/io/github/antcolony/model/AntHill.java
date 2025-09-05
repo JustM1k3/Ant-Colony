@@ -4,7 +4,7 @@ import java.util.*;
 
 public class AntHill extends GameElement{
     private final static boolean IS_ANTHILL_STACKABLE = false;
-    public final static int FOOD_START_AMOUNT = Settings.getAnthillFoodStartAmount();
+    public final int FOOD_START_AMOUNT = Settings.getAnthillFoodStartAmount();
     private final int colonyID;
     private int foodStore;
     private final List<Egg> eggs = new LinkedList<>();

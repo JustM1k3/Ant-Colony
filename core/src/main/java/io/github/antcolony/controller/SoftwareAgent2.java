@@ -49,7 +49,7 @@ public class SoftwareAgent2 extends Hivemind{
     }
     @Override
     public void queenBehaviour(AntQueen queen) {
-        if(queen.getHealth() > AntQueen.QUEEN_MAX_HP * 0.3){
+        if(queen.getHealth() > Settings.getQueenMaxHP() * 0.3){
             queen.produceEggs(1);
         }else{
             queen.eat(5);

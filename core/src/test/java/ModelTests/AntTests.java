@@ -125,7 +125,7 @@ public class AntTests {
         Food foodFar = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),30);
 
         //test if pickUpFood works
-        assertEquals(ant.pickUpFood(foodClose), Ant.MAX_CARRY_CAPACITY);
+        assertEquals(ant.pickUpFood(foodClose), Settings.getAntMaxCarryCapacity());
 
         //ant capacity full
         assertEquals(ant.pickUpFood(foodClose), 0);

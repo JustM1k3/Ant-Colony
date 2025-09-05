@@ -8,10 +8,10 @@ import java.util.stream.Collectors;
 
 public class Ant extends GameElement{
     private static final boolean IS_ANT_STACKABLE = true;
-    public static final int MAX_CARRY_CAPACITY = Settings.getAntMaxCarryCapacity();
+    public final int MAX_CARRY_CAPACITY = Settings.getAntMaxCarryCapacity();
     private static final int ANT_VIEW_DISTANCE = 1;
-    private static final int EARLIEST_DEATH_AGE = Settings.getEarliestDeathAge();
-    private static final int LATEST_DEATH_AGE = Settings.getLatestDeathAge();
+    private final int EARLIEST_DEATH_AGE = Settings.getEarliestDeathAge();
+    private final int LATEST_DEATH_AGE = Settings.getLatestDeathAge();
     private final int calculatedDeathAge;
     private final int colonyID;
     private int age = 0;

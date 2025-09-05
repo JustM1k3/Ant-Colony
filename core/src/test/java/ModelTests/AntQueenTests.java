@@ -23,7 +23,7 @@ public class AntQueenTests {
     @Test
     void testEat(){
         //try to eat more than available
-        assertEquals(antQueen.eat(1000), AntHill.FOOD_START_AMOUNT);
+        assertEquals(antQueen.eat(1000), Settings.getAnthillFoodStartAmount());
         //try to eat from empty Hill
         assertEquals(antQueen.eat(100), 0);
     }

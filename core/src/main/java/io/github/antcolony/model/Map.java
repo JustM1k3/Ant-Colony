@@ -9,8 +9,8 @@ import java.util.*;
 public class Map {
     private final int X_MAP_SIZE;
     private final int Y_MAP_SIZE;
-    private static final int INITIAL_ANT_AMOUNT_PER_COLONY = Settings.getInitialAntAmountPerColony();
-    private static final int COLONY_AMOUNT = 2;
+    private final int INITIAL_ANT_AMOUNT_PER_COLONY = Settings.getInitialAntAmountPerColony();
+    private final int COLONY_AMOUNT = 2;
     private final ArrayList<GameElement>[][] map;
     private final ArrayList<Ant> allAnts = new ArrayList<>();
     private final ArrayList<Ant> antColonyA = new ArrayList<>();

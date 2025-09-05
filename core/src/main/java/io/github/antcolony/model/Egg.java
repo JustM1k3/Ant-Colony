@@ -1,7 +1,7 @@
 package io.github.antcolony.model;
 
 public class Egg {
-    public static final int EGG_HATCH_TIME = Settings.getEggHatchTime();
+    public final int EGG_HATCH_TIME = Settings.getEggHatchTime();
     private int age = 0;
 
     /**

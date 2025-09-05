@@ -22,7 +22,7 @@ public class AntHillTests {
     void testDepositFood(){
         //deposit 100 food
         antHill.depositFood(100);
-        assertEquals(antHill.getFoodStore(), AntHill.FOOD_START_AMOUNT + 100);
+        assertEquals(antHill.getFoodStore(), Settings.getAnthillFoodStartAmount() + 100);
     }
 
     @Test
