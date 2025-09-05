@@ -12,6 +12,7 @@ public class Settings {
     private static int initialAntAmountPerColony;
     private static int eggHatchTime;
     public static Difficulty difficulty;
+    private static Speed currentSpeed = Speed.NORMAL;
 
     private static float gameSpeed = 0.1f;
     private static boolean showPheromones;
@@ -71,6 +72,7 @@ public class Settings {
                 gameSpeed = 0.1f;
                 break;
         }
+         currentSpeed = speed;
     }
 
     public static void togglePheromoneVisibility(){
@@ -119,6 +121,9 @@ public class Settings {
         return gameSpeed;
     }
 
+    public static Speed getGameSpeedSetting() {
+        return currentSpeed;
+    }
     public static int getInitialAntAmountPerColony(){
         return initialAntAmountPerColony;
     }
