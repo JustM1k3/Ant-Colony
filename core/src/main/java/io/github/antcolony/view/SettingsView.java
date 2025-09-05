@@ -142,12 +142,19 @@ public class SettingsView implements Screen {
             quitButton.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
+
+                    if (previousScreen instanceof GameScreen) {
+                        ((GameScreen) previousScreen).dispose();
+                        GameScreen.resetSettingsOpen();
+                    }
+
                     game.setScreen(new StartView(game));
                     dispose();
                 }
             });
             table.add(quitButton).colspan(2).width(150).height(60).pad(10).row();
         }
+
     }
 
     @Override
