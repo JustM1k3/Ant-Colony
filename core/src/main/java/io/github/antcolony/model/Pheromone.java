@@ -32,7 +32,6 @@ public class Pheromone extends GameElement{
     public int getCurrentIntensity(){
         return currentIntensity;
     }
-
     public int getColonyID() {
         return colonyID;
     }

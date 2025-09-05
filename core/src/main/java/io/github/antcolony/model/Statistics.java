@@ -34,20 +34,8 @@ public class Statistics {
         this.roundsSurvived = roundsSurvived;
     }
 
-    public int getColonyID() {
-        return colonyID;
-    }
-
     public int getTotalFoodCollected() {
         return totalFoodCollected;
-    }
-
-    public int getTotalAntAmount() {
-        return totalAntAmount;
-    }
-
-    public int getTotalAntsHatched() {
-        return totalAntsHatched;
     }
 
     public int getRemainingAnts() {

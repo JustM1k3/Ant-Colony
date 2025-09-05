@@ -103,6 +103,9 @@ public class Ant extends GameElement{
         }
         return surroundings;
     }
+    /**
+     * @return ArrayList of the elements on the specified field
+     * */
     public List<GameElement> getSurroundings(Surrounding direction) throws InvalidDirectionException{
         List<GameElement>[][] surroundings = getSurroundings();
 
@@ -136,6 +139,15 @@ public class Ant extends GameElement{
         return traceId;
     }
 
+    /**
+     *
+     * Adds a pheromone to the location of the ant. If there is already a pheromone with the same
+     * ID, the intensity will be reset
+     *
+     * @param traceId the ID of the Pheromone
+     * @throws TraceDoesNotExistException If there is no PheromoneTrace with the given ID,
+     * a TraceDoesNotExistException will be thrown
+     */
     public void addPheromone(int traceId) throws TraceDoesNotExistException{
         if(!map.getPheromoneTraces().containsKey(traceId)){
             throw new TraceDoesNotExistException();
@@ -159,7 +171,6 @@ public class Ant extends GameElement{
     public List<Pheromone>[][] getSurroundingPheromones(){
         List<Pheromone>[][] surroundings = new ArrayList[1+2*ANT_VIEW_DISTANCE][1+2*ANT_VIEW_DISTANCE];
         Location center = getLocation();
-
 
         for(int i = 0; i <= ANT_VIEW_DISTANCE*2; i++){
             for(int j = 0; j <= ANT_VIEW_DISTANCE*2; j++){
