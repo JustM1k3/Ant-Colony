@@ -39,8 +39,22 @@ public class SettingsView implements Screen {
         Label speedLabel = new Label("Game Speed:", labelStyle);
         SelectBox<String> speedBox = new SelectBox<>(skin);
         speedBox.setItems("Slow", "Normal", "Fast");
+
+        switch (Settings.getGameSpeedSetting()) {
+            case SLOW:
+                speedBox.setSelected("Slow");
+                break;
+            case NORMAL:
+                speedBox.setSelected("Normal");
+                break;
+            case FAST:
+                speedBox.setSelected("Fast");
+                break;
+        }
+
         table.add(speedLabel).pad(10);
         table.add(speedBox).pad(10).row();
+
         speedBox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -58,6 +72,7 @@ public class SettingsView implements Screen {
                 }
             }
         });
+
 
         Label modeLabel = new Label("Game Mode:", labelStyle);
         SelectBox<String> modeBox = new SelectBox<>(skin);
@@ -95,8 +110,13 @@ public class SettingsView implements Screen {
         Label resLabel = new Label("Resolution:", labelStyle);
         SelectBox<String> resBox = new SelectBox<>(skin);
         resBox.setItems("800x600", "1280x720", "1920x1080");
+        int currentWidth = Gdx.graphics.getWidth();
+        int currentHeight = Gdx.graphics.getHeight();
+        resBox.setSelected(currentWidth + "x" + currentHeight);
+
         table.add(resLabel).pad(10);
         table.add(resBox).pad(10).row();
+
         resBox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -105,6 +125,8 @@ public class SettingsView implements Screen {
                 int width = Integer.parseInt(parts[0]);
                 int height = Integer.parseInt(parts[1]);
                 Gdx.graphics.setWindowedMode(width, height);
+
+                stage.getViewport().update(width, height, true);
             }
         });
 
