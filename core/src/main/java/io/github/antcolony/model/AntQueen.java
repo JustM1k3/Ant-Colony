@@ -1,6 +1,5 @@
 package io.github.antcolony.model;
 
-import io.github.antcolony.controller.Settings;
 /**
  * - The queen must eat to avoid starvation.
  * - She receives a defined amount of “starvation damage” each round based on the difficulty.

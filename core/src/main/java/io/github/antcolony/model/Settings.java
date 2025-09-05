@@ -1,6 +1,4 @@
-package io.github.antcolony.controller;
-
-import java.util.Set;
+package io.github.antcolony.model;
 
 public class Settings {
 

@@ -11,7 +11,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import io.github.antcolony.controller.GameController;
-import io.github.antcolony.controller.Settings;
+import io.github.antcolony.model.Settings;
 import io.github.antcolony.model.*;
 
 import java.util.HashMap;

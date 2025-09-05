@@ -1,7 +1,5 @@
 package io.github.antcolony.model;
 
-import io.github.antcolony.controller.Settings;
-
 import java.util.*;
 
 public class AntHill extends GameElement{

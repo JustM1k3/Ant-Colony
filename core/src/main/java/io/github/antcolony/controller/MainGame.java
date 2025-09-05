@@ -1,10 +1,9 @@
 package io.github.antcolony.controller;
 
 import com.badlogic.gdx.Game;
-import io.github.antcolony.controller.GameController;
-import io.github.antcolony.controller.GameScreen;
-import io.github.antcolony.controller.Settings;
+import io.github.antcolony.model.Settings;
 import io.github.antcolony.model.Map;
+import io.github.antcolony.view.GameScreen;
 import io.github.antcolony.view.MapView;
 import io.github.antcolony.view.StartView;
 

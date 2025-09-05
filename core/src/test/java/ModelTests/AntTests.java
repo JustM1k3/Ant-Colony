@@ -1,7 +1,6 @@
 package ModelTests;
 
-import io.github.antcolony.controller.Settings;
-import io.github.antcolony.exceptions.OutOfReachException;
+import io.github.antcolony.model.Settings;
 import io.github.antcolony.exceptions.TraceAlreadyExistsException;
 import io.github.antcolony.exceptions.TraceDoesNotExistException;
 import io.github.antcolony.model.*;
@@ -10,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class AntTests {

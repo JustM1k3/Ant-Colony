@@ -1,6 +1,5 @@
 package io.github.antcolony.model;
 
-import io.github.antcolony.controller.Settings;
 import io.github.antcolony.exceptions.*;
 import java.util.ArrayList;
 import java.util.List;

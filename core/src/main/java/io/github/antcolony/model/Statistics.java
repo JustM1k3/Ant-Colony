@@ -1,4 +1,6 @@
-package io.github.antcolony.controller;
+package io.github.antcolony.model;
+
+import io.github.antcolony.model.Settings;
 
 public class Statistics {
     private final int colonyID;

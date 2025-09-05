@@ -1,6 +1,8 @@
 package io.github.antcolony.controller;
 
 import io.github.antcolony.model.Map;
+import io.github.antcolony.model.Settings;
+import io.github.antcolony.model.Statistics;
 
 public class GameController {
     private static final int MAX_ROUND_COUNT = 5000;

@@ -1,5 +1,4 @@
 package io.github.antcolony.model;
-import io.github.antcolony.controller.Settings;
 import io.github.antcolony.exceptions.MapOutOfBoundsException;
 import org.apache.commons.collections4.MapIterator;
 import org.apache.commons.collections4.MultiValuedMap;

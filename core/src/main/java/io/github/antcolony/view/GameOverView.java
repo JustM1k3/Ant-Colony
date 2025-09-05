@@ -12,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.antcolony.controller.MainGame;
-import io.github.antcolony.controller.Statistics;
+import io.github.antcolony.model.Statistics;
 
 public class GameOverView implements Screen {
 

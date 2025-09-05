@@ -1,6 +1,6 @@
 package ModelTests;
 
-import io.github.antcolony.controller.Settings;
+import io.github.antcolony.model.Settings;
 import io.github.antcolony.model.AntHill;
 import io.github.antcolony.model.Location;
 import io.github.antcolony.model.Map;
