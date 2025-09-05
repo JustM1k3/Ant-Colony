@@ -19,10 +19,8 @@ public class MainGame extends Game {
     }
 
     public void startGame() {
-
-        Map model = new Map(200, 200, false);
-        GameController controller = new GameController(model);
-        MapView view = new MapView(model);
+        GameController controller = new GameController(new Map(200, 200, false));
+        MapView view = new MapView(controller);
 
         GameScreen screen = new GameScreen(controller, view,this);
         setScreen(screen);

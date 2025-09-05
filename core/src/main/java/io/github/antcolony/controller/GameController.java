@@ -1,23 +1,18 @@
 package io.github.antcolony.controller;
 
 import io.github.antcolony.model.Map;
-import io.github.antcolony.view.MapView;
-
-import java.util.ArrayList;
 
 public class GameController {
-    private static final int MAX_ROUND_COUNT = 50;
+    private static final int MAX_ROUND_COUNT = 5000;
     private final Map map;
-    //private MapView mapView;
     private boolean gameOver = false;
     private int currentRound = 0;
     private final Hivemind colonyOne;
     private final Hivemind colonyTwo;
     private final Statistics colonyOneStatistics;
     private final Statistics colonyTwoStatistics;
-    private MapView mapView;
 
-    public GameController(Map map){ //TODO add mapView to constructor
+    public GameController(Map map){
         this.map = map;
         colonyOne = new SoftwareAgent1(map.getAntColonyA(), map.getAntHill(0).getAntQueen());
         colonyTwo = new SoftwareAgent2(map.getAntColonyB(), map.getAntHill(1).getAntQueen());
@@ -80,19 +75,6 @@ public class GameController {
         }
     }
 
-    public MapView createMapView(){
-        mapView = new MapView(map);
-        return mapView;
-    }
-
-    public MapView getMapView(){
-        return mapView;
-    }
-
-    public int getCurrentRound(){
-        return currentRound;
-    }
-
     private void updateStatistics(){
         colonyOneStatistics.setTotalFoodCollected(map.getAntHill(0).getTotalFoodCollected());
         colonyTwoStatistics.setTotalFoodCollected(map.getAntHill(1).getTotalFoodCollected());
@@ -116,4 +98,7 @@ public class GameController {
         return colonyTwoStatistics;
     }
 
+    public Map getMap() {
+        return map;
+    }
 }

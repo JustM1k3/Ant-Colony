@@ -4,7 +4,7 @@ import io.github.antcolony.model.Egg;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class EggTests {
+public class EggTests extends FoodTests {
 
     Egg egg = new Egg();
     @Test

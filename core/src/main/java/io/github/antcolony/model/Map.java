@@ -117,8 +117,6 @@ public class Map {
         }
     }
 
-    //TODO Wenn zwei Cluster nah beieinander Spawnen, kann es dazu kommen, dass zwei Food Elemente auf einem Feld sind.
-    // Sollen diese dann zu einem gemerged werden, oder soll das unterbunden werden damit quasi ein größerer Cluster entsteht?
     private void spawnFood(){
         int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 17.0);
 
@@ -361,7 +359,6 @@ public class Map {
         return antColonyB;
     }
 
-    //TODO kann man 100% schöner machen hab aber kb gerade
     /**
      * adds the newly hatched ants to the map
      * */
