@@ -137,15 +137,17 @@ public class SettingsView implements Screen {
         });
         table.add(backButton).colspan(2).width(150).height(60).pad(10).row();
 
-        TextButton quitButton = new TextButton("Quit Game", buttonStyle);
-        quitButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new StartView(game));
-                dispose();
-            }
-        });
-        table.add(quitButton).colspan(2).width(150).height(60).pad(10).row();
+        if (previousScreen instanceof GameScreen) {
+            TextButton quitButton = new TextButton("Quit Game", buttonStyle);
+            quitButton.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    game.setScreen(new StartView(game));
+                    dispose();
+                }
+            });
+            table.add(quitButton).colspan(2).width(150).height(60).pad(10).row();
+        }
     }
 
     @Override
