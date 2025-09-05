@@ -49,8 +49,8 @@ public class SoftwareAgent2 extends Hivemind{
     }
     @Override
     public void queenBehaviour(AntQueen queen) {
-        if(queen.getHealth() > Settings.getQueenMaxHP() * 0.4){
-            queen.produceEggs(10);
+        if(queen.getHealth() > Settings.getQueenMaxHP() * 0.7){
+            queen.produceEggs(1);
         }else{
             queen.eat(5);
         }
@@ -76,6 +76,7 @@ public class SoftwareAgent2 extends Hivemind{
         ant.getMemory()[0] = memory.SCOUTING.ordinal();
         int scoutingDirection = random.nextInt(4);
         ant.getMemory()[1] = scoutingDirection;
+        lookForPheromones(ant);
     }
 
     private void scoutingBehaviour(Ant ant){
@@ -95,6 +96,11 @@ public class SoftwareAgent2 extends Hivemind{
         }
         //ant sees food
         if (doesAntSeeFood(ant)) return;
+
+        lookForPheromones(ant);
+    }
+
+    private void lookForPheromones(Ant ant){
         for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
             for(int j = 0; j < ant.getSurroundingPheromones().length; j++){
                 if(!ant.getSurroundingPheromones()[i][j].isEmpty()){
@@ -123,6 +129,7 @@ public class SoftwareAgent2 extends Hivemind{
             ant.moveToward(ant.getAntHillLocation());
             ant.getMemory()[0] = memory.RETURN_HOME.ordinal();
         }
+        lookForPheromones(ant);
     }
 
     private void seesFoodBehaviour(Ant ant){
@@ -159,6 +166,7 @@ public class SoftwareAgent2 extends Hivemind{
                 }
             }
         }
+        lookForPheromones(ant);
     }
 
     private void carryBackBehaviour(Ant ant){
