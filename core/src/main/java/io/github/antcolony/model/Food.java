@@ -1,7 +1,7 @@
 package io.github.antcolony.model;
 
 public class Food extends GameElement{
-    public static final int MAX_FOOD_STACK_SIZE = 200;
+    public static final int MAX_FOOD_STACK_SIZE = 100;
     private static final boolean IS_FOOD_STACKABLE = false;
     private int foodAmount;
 

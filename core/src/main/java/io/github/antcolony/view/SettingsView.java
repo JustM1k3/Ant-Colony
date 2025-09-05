@@ -13,14 +13,10 @@ import io.github.antcolony.model.Settings;
 
 public class SettingsView implements Screen {
 
-    private Stage stage;
-    private Skin skin;
-    private final MainGame game;
-    private final Screen previousScreen;
+    private final Stage stage;
+    private final Skin skin;
 
     public SettingsView(MainGame game, Screen previousScreen) {
-        this.game = game;
-        this.previousScreen = previousScreen;
 
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
@@ -63,12 +59,16 @@ public class SettingsView implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 String selected = speedBox.getSelected();
-                if (selected.equals("Slow")) {
-                    Settings.setGameSpeed(Settings.Speed.SLOW);
-                } else if (selected.equals("Normal")) {
-                    Settings.setGameSpeed(Settings.Speed.NORMAL);
-                } else if (selected.equals("Fast")) {
-                    Settings.setGameSpeed(Settings.Speed.FAST);
+                switch (selected) {
+                    case "Slow":
+                        Settings.setGameSpeed(Settings.Speed.SLOW);
+                        break;
+                    case "Normal":
+                        Settings.setGameSpeed(Settings.Speed.NORMAL);
+                        break;
+                    case "Fast":
+                        Settings.setGameSpeed(Settings.Speed.FAST);
+                        break;
                 }
             }
         });
@@ -164,10 +164,8 @@ public class SettingsView implements Screen {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
 
-                    if (previousScreen instanceof GameScreen) {
-                        ((GameScreen) previousScreen).dispose();
-                        GameScreen.resetSettingsOpen();
-                    }
+                    ((GameScreen) previousScreen).dispose();
+                    GameScreen.resetSettingsOpen();
 
                     game.setScreen(new StartView(game));
                     dispose();

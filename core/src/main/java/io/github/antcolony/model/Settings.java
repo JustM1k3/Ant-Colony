@@ -52,8 +52,8 @@ public class Settings {
                 anthillFoodStartAmount = 300;
                 antQueenFoodPerEgg = 20;
                 queenMaxHP = 300;
-                queenDamagePerRound = 1;
-                initialAntAmountPerColony = 1;
+                queenDamagePerRound = 150;
+                initialAntAmountPerColony = 200;
                 eggHatchTime = 10;
                 showPheromones = true;
                 break;
