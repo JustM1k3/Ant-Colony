@@ -22,6 +22,13 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+
+/**
+ * - The queen must eat to avoid starvation.
+ * - She receives a defined amount of “starvation damage” each round based on the difficulty.
+ * - She needs a defined amount of “food” to lay an egg based on the difficulty.
+ * */
+
 public class SoftwareAgent1 extends Hivemind{
 
     Random random = new Random();

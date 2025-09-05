@@ -12,8 +12,4 @@ public class Egg {
         age++;
         return age >= EGG_HATCH_TIME;
     }
-
-    public int getAge() {
-        return age;
-    }
 }

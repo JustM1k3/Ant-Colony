@@ -1,11 +1,10 @@
-package io.github.antcolony.controller;
+package io.github.antcolony.view;
 
 import com.badlogic.gdx.Game;
-import com.badlogic.gdx.Screen;
+import io.github.antcolony.controller.GameController;
 import io.github.antcolony.model.Settings;
 import io.github.antcolony.model.Map;
 import io.github.antcolony.view.GameScreen;
-import io.github.antcolony.view.MapView;
 import io.github.antcolony.view.StartView;
 
 public class MainGame extends Game {
@@ -17,11 +16,9 @@ public class MainGame extends Game {
         setScreen(new StartView(this));
     }
 
-    public void startGame() {
-        controller = new GameController(new Map(200, 200, false));
-
-        MapView view = new MapView(this);
-        GameScreen screen = new GameScreen(view,this);
+    public void startGame(){
+        controller = new GameController(new Map(200,200,false));
+        GameScreen screen = new GameScreen(this);
         setScreen(screen);
     }
 

@@ -47,7 +47,7 @@ public class Map {
     }
 
     /**
-     * @return list of pheromones in a specific location
+     * @return list of pheromones at specific coordinates
      * */
     public List<Pheromone> getPheromones(int x, int y) throws MapOutOfBoundsException {
         ArrayList<Pheromone> pheromones = new ArrayList<>();
@@ -92,6 +92,9 @@ public class Map {
         spawnAnts();
     }
 
+    /**
+     * Spawns the initial amount of ants around the anthill
+     */
     private void spawnAnts(){
         for(int i = 0; i < INITIAL_ANT_AMOUNT_PER_COLONY; i++) {
             for(int colonyID = 0; colonyID < COLONY_AMOUNT; colonyID++) {
@@ -116,6 +119,9 @@ public class Map {
         }
     }
 
+    /**
+     * Spawns a calculated amount of "foodcluster" dependent on the Map Size at random locations
+     */
     private void spawnFood(){
         int randomClusterSpots = (int) Math.ceil(X_MAP_SIZE / 17.0);
 
@@ -141,37 +147,23 @@ public class Map {
     private ArrayList<Location> buildCluster(Location location, int clusterSize) {
         ArrayList<Location> cluster = new ArrayList<>();
         Set<Location> clusterSet = new HashSet<>();
+        cluster.add(location);
+        clusterSet.add(location);
 
-        // Add the initial location to the cluster
-        if (!isLocationBorder(location)) {
-            cluster.add(location);
-            clusterSet.add(location);
-        }
-
-        // Keep track of potential locations to expand from
         ArrayList<Location> candidates = new ArrayList<>();
-        if (!cluster.isEmpty()) {
-            candidates.add(location);
-        }
-
-        // Continue adding locations until the desired size is reached or no more candidates are available
+        candidates.add(location);
         while (cluster.size() < clusterSize && !candidates.isEmpty()) {
-            // Pick a random location from the current candidates to expand from
             Location currentLocation = candidates.remove(random.nextInt(candidates.size()));
             List<Location> neighborList = getLocationList(currentLocation);
             Collections.shuffle(neighborList);
-
             for (Location neighbor : neighborList) {
-                // Check if the neighbor is a valid location and not already in the cluster
                 if (neighbor.getXCoordinate() > 0 && neighbor.getXCoordinate() < X_MAP_SIZE - 1 &&
                     neighbor.getYCoordinate() > 0 && neighbor.getYCoordinate() < Y_MAP_SIZE - 1 &&
                     !isLocationBorder(neighbor) && !clusterSet.contains(neighbor)
                 ) {
                     cluster.add(neighbor);
                     clusterSet.add(neighbor);
-                    candidates.add(neighbor); // Add the new location as a candidate for further expansion
-
-                    // If the cluster is now the correct size, we are done
+                    candidates.add(neighbor);
                     if (cluster.size() >= clusterSize) {
                         break;
                     }
@@ -188,7 +180,6 @@ public class Map {
         int x = currentLocation.getXCoordinate();
         int y = currentLocation.getYCoordinate();
 
-        // Check the four cardinal neighbors (up, down, left, right)
         Location[] neighbors = {
             new Location(x + 1, y),
             new Location(x - 1, y),
@@ -196,7 +187,6 @@ public class Map {
             new Location(x, y - 1)
         };
 
-        // Shuffle the neighbors to add some randomness to the cluster shape
         return Arrays.asList(neighbors);
     }
 
@@ -226,13 +216,11 @@ public class Map {
     private void spawnAntHills() {
         int[] quadrants = getRandomQuadrants();
         Random random = new Random();
-
         Location[] antHillLocations = new Location[2];
 
         for (int i = 0; i < quadrants.length; i++) {
             int quadrant = quadrants[i];
 
-            // Bestimme Startoffsets für X/Y
             int xOffset = (quadrant == 2 || quadrant == 3) ? X_MAP_SIZE / 2 : 0;
             int yOffset = (quadrant == 1 || quadrant == 2) ? Y_MAP_SIZE / 2 : 0;
 
@@ -258,10 +246,8 @@ public class Map {
     private boolean obstaclesNearLocation(Location location){
         for(int i = location.getXCoordinate() - 1; i <= location.getXCoordinate()+1; i++){
             for(int j =  location.getYCoordinate() - 1; j <= location.getYCoordinate()+1; j++){
-                if(!getField(i, j).isEmpty()){
-                    if(!getField(i, j).get(0).isStackable()){
-                        return true;
-                    }
+                if(!getField(i, j).isEmpty() && !getField(i, j).get(0).isStackable()){
+                    return true;
                 }
             }
         }
@@ -287,17 +273,21 @@ public class Map {
         return quadrants;
     }
 
+    /**
+     * Updates the ant location on the map by removing them from the list and adding them again
+     */
     public void updateAnts(){
-        //Alle Ameisen aus der liste löschen
         for(int i = 0; i < X_MAP_SIZE; i++){
             Arrays.stream(map).forEach(x -> Arrays.stream(x).forEach(list -> {
                 list.removeIf(e -> e instanceof Ant);
             }));
         }
-
         allAnts.forEach(this::addElementToMap);
     }
 
+    /**
+     * Food with the amount of 0 gets removed from the map
+     */
     public void updateFood(){
         Iterator<Food> iterator = foodList.iterator();
         while (iterator.hasNext()){
@@ -313,6 +303,9 @@ public class Map {
         getAllAnts().forEach(Ant::resetHasMoved);
     }
 
+    /**
+     * Increments the age of all ants and removes ants, where the age is equal the calculated Death age
+     */
     public void ageAnts(){
         Iterator<Ant> iterator = allAnts.iterator();
         while (iterator.hasNext()){
@@ -331,8 +324,6 @@ public class Map {
     }
 
     public void starveAntQueens(){
-        //System.out.println("A:"+antHillA.getAntQueen().getHealth() + " Size:"+antColonyA.size());
-        //System.out.println("B:"+antHillB.getAntQueen().getHealth() + " Size:"+antColonyB.size());
         antHillA.getAntQueen().starve();
         antHillB.getAntQueen().starve();
     }
@@ -348,6 +339,10 @@ public class Map {
                 iterator.remove();
             }
         }
+    }
+
+    public ArrayList<Ant> getAllAnts() {
+        return allAnts;
     }
 
     public ArrayList<Ant> getAntColonyA() {
@@ -372,9 +367,6 @@ public class Map {
         allAnts.addAll(newAntsB);
     }
 
-    public ArrayList<Ant> getAllAnts() {
-        return allAnts;
-    }
     public int getX_MAP_SIZE() {
         return X_MAP_SIZE;
     }
@@ -398,7 +390,7 @@ public class Map {
         }
     }
 
-    private void removeElement(Pheromone element){
+    private void removeElement(GameElement element){
         getField(element.getLocation()).remove(element);
     }
 

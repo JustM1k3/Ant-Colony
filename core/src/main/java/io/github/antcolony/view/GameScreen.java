@@ -3,7 +3,6 @@ package io.github.antcolony.view;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import io.github.antcolony.controller.MainGame;
 import io.github.antcolony.model.Settings;
 
 public class GameScreen implements Screen {
@@ -15,8 +14,8 @@ public class GameScreen implements Screen {
     private float timeSinceLastUpdate = 0;
     private float UPDATE_INTERVAL;
 
-    public GameScreen(MapView view, MainGame game) {
-        this.view = view;
+    public GameScreen(MainGame game) {
+        this.view = new MapView(game);
         this.game = game;
         this.UPDATE_INTERVAL = Settings.getGameSpeed();
         view.create();
