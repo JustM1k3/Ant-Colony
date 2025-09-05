@@ -16,26 +16,17 @@ public class GameScreen implements Screen {
     private final MainGame game;
     private final GameController controller;
     private final MapView view;
-    private final Statistics statsA;
-    private final Statistics statsB;
-
     private boolean inputEnabled = true;
     private static boolean settingsOpen = false;
     private float timeSinceLastUpdate = 0;
     private float UPDATE_INTERVAL;
 
-    public GameScreen(GameController controller, MapView view, MainGame game, Statistics statsA, Statistics statsB) {
+    public GameScreen(GameController controller, MapView view, MainGame game) {
         this.controller = controller;
         this.view = view;
         this.game = game;
-        this.statsA = statsA;
-        this.statsB = statsB;
         this.UPDATE_INTERVAL = Settings.getGameSpeed();
         view.create();
-    }
-
-    public GameScreen(GameController controller, MapView view, MainGame game) {
-        this(controller, view, game, new Statistics(0), new Statistics(0));
     }
 
     public void setInputEnabled(boolean enabled) {
@@ -44,7 +35,6 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-
         if (controller.isGameOver()) {
             String winnerName = getWinnerName();
             game.setScreen(new GameOverView(
