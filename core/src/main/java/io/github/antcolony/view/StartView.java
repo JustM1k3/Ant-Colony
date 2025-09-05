@@ -12,14 +12,22 @@ public class StartView implements Screen {
 
     private Stage stage;
     private Skin skin;
-    private MainGame game;
+    private final MainGame game;
 
     public StartView(MainGame game) {
         this.game = game;
+    }
+
+    @Override
+    public void show() {
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         Gdx.input.setInputProcessor(stage);
 
+        setupUI();
+    }
+
+    private void setupUI() {
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
@@ -57,7 +65,6 @@ public class StartView implements Screen {
 
     @Override
     public void render(float delta) {
-        // Hintergrundfarbe #202025
         Gdx.gl.glClearColor(0.125f, 0.125f, 0.145f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -65,23 +72,21 @@ public class StartView implements Screen {
         stage.draw();
     }
 
-
     @Override
     public void dispose() {
-        stage.dispose();
-        skin.dispose();
+        if(stage != null) stage.dispose();
+        if(skin != null) skin.dispose();
     }
 
     @Override
-    public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
-    @Override public void show() {
-        Gdx.input.setInputProcessor(stage);
+    public void resize(int width, int height) {
+        if(stage != null) stage.getViewport().update(width, height, true);
     }
-    @Override public void hide() {}
-    @Override public void pause() {}
-    @Override public void resume() {}
 
-    public MainGame getMainGame(){
-        return game;
-    }
+    @Override
+    public void hide() {}
+    @Override
+    public void pause() {}
+    @Override
+    public void resume() {}
 }
