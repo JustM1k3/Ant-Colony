@@ -49,8 +49,8 @@ public class SoftwareAgent2 extends Hivemind{
     }
     @Override
     public void queenBehaviour(AntQueen queen) {
-        if(queen.getHealth() > Settings.getQueenMaxHP() * 0.3){
-            queen.produceEggs(1);
+        if(queen.getHealth() > Settings.getQueenMaxHP() * 0.4){
+            queen.produceEggs(10);
         }else{
             queen.eat(5);
         }
@@ -151,6 +151,7 @@ public class SoftwareAgent2 extends Hivemind{
             for(int j = 0; j < ant.getSurroundings().length; j++){
                 if(!ant.getSurroundings()[i][j].isEmpty()){
                     if(ant.getLocation().getDistance(ant.getAntHillLocation()) == 0){
+                        ant.addPheromone(ant.createNewPheromoneTrace());
                         ant.getMemory()[0] = memory.SCOUTING.ordinal();
                         int scoutingDirection = random.nextInt(4);
                         ant.getMemory()[1] = scoutingDirection;
@@ -171,7 +172,7 @@ public class SoftwareAgent2 extends Hivemind{
                     if(ant.getSurroundings()[i][j].get(0) instanceof AntHill){
                         if(ant.depositFood()){
                             tryToPlacePheromone(ant);
-                            ant.getMemory()[0] = memory.INIT.ordinal();
+                            ant.getMemory()[0] = memory.FOLLOW_PHEROMONE.ordinal();
                         }
                     }
                 }
@@ -198,11 +199,16 @@ public class SoftwareAgent2 extends Hivemind{
                 }
             }
         }
+        if(closePheromones.stream().filter(p -> p.getLocation().getDistance(ant.getLocation()) == 0).toArray().length > 0){
+            if(random.nextInt(3) != 2) {
+                closePheromones.removeIf(p -> p.getLocation().getDistance(ant.getLocation()) != 0);
+            }
+        }
         if(closePheromones.isEmpty()){
             ant.getMemory()[0] = memory.SCOUTING.ordinal();
             return;
         }
-        closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getLocation())));
+
         closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getAntHillLocation())));
         Pheromone farthestPheromone = closePheromones.getLast();
         if(farthestPheromone.getLocation().getDistance(ant.getAntHillLocation()) <= ant.getLocation().getDistance(ant.getAntHillLocation())){
