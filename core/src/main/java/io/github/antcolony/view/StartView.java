@@ -29,7 +29,6 @@ public class StartView implements Screen {
         TextButton exitButton = new TextButton("Exit", skin);
 
         startButton.addListener(new ClickListener() {
-            //TODO hier an startGame die ausgewählte Difficulty übergeben
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.startGame();
@@ -81,4 +80,8 @@ public class StartView implements Screen {
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}
+
+    public MainGame getMainGame(){
+        return game;
+    }
 }

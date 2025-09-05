@@ -11,6 +11,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import io.github.antcolony.controller.GameController;
+import io.github.antcolony.controller.MainGame;
 import io.github.antcolony.model.Settings;
 import io.github.antcolony.model.*;
 
@@ -34,16 +35,16 @@ public class MapView{
     private final Map<String, Texture> textures = new HashMap<>();
     private final Map<String, StaticTiledMapTile> tiles = new HashMap<>();
 
-    private final GameController controller;
+    private final MainGame game;
     private static final int TILE_SIZE = 32;
     private final int WIDTH_IN_TILES;
     private final int HEIGHT_IN_TILES;
 
-    public MapView(GameController controller){
+    public MapView(MainGame game){
         super();
-        this.controller = controller;
-        WIDTH_IN_TILES = controller.getMap().getX_MAP_SIZE();
-        HEIGHT_IN_TILES = controller.getMap().getY_MAP_SIZE();
+        this.game = game;
+        WIDTH_IN_TILES = game.getController().getMap().getX_MAP_SIZE();
+        HEIGHT_IN_TILES = game.getController().getMap().getY_MAP_SIZE();
         this.backgroundLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
         this.obstacleLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
         this.foodLayer = new TiledMapTileLayer(WIDTH_IN_TILES, HEIGHT_IN_TILES, TILE_SIZE, TILE_SIZE);
@@ -92,7 +93,7 @@ public class MapView{
                 backgroundLayer.setCell(x, y, backgroundCell);
 
                 // Create "static" elements (obstacles, etc.)
-                for (GameElement element : controller.getMap().getField(x, y)) {
+                for (GameElement element : game.getController().getMap().getField(x, y)) {
                     if (element instanceof Obstacle) {
                         setCell(obstacleLayer, x, y, "obstacle");
                     } else if (element instanceof Border) {
@@ -122,7 +123,7 @@ public class MapView{
 
         for (int x = 0; x < WIDTH_IN_TILES; x++) {
             for (int y = 0; y < HEIGHT_IN_TILES; y++) {
-                for (GameElement element : controller.getMap().getField(x, y)) {
+                for (GameElement element : game.getController().getMap().getField(x, y)) {
                     if (element instanceof Ant) {
                         String tileName = (((Ant) element).getColonyID() == 0) ? "ant1" : "ant2";
                         setCell(antLayer, x, y, tileName);

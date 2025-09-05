@@ -16,7 +16,7 @@ import io.github.antcolony.model.Statistics;
 
 public class GameOverView implements Screen {
 
-    private final MainGame game;
+    private final GameScreen screen;
     private final String winnerName;
     private final Statistics statsA;
     private final Statistics statsB;
@@ -26,9 +26,9 @@ public class GameOverView implements Screen {
     private SpriteBatch batch;
     private BitmapFont font;
 
-    public GameOverView(MainGame game, String winnerName,
+    public GameOverView(GameScreen screen, String winnerName,
                         Statistics statsA, Statistics statsB) {
-        this.game = game;
+        this.screen = screen;
         this.winnerName = winnerName;
         this.statsA = statsA;
         this.statsB = statsB;
@@ -82,7 +82,7 @@ public class GameOverView implements Screen {
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new StartView(game));
+                screen.getMainGame().setScreen(new StartView(screen.getMainGame()));
                 dispose();
             }
         });
