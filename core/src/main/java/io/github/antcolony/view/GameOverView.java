@@ -4,10 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -22,8 +19,12 @@ public class GameOverView implements Screen {
 
     private Stage stage;
     private Skin skin;
-    private SpriteBatch batch;
-    private BitmapFont font;
+
+    // Labels als Member für dynamische Schriftgröße
+    private Label winnerLabel;
+    private Label colonyALabel, roundsALabel, foodALabel, antsALabel;
+    private Label colonyBLabel, roundsBLabel, foodBLabel, antsBLabel;
+    private TextButton backButton;
 
     public GameOverView(GameScreen screen, String winnerName,
                         Statistics statsA, Statistics statsB) {
@@ -39,75 +40,106 @@ public class GameOverView implements Screen {
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         Gdx.input.setInputProcessor(stage);
 
-        batch = new SpriteBatch();
-        font = new BitmapFont();
+        setupUI();
+    }
 
-        Table table = new Table();
-        table.setFillParent(true);
-        stage.addActor(table);
+    private void setupUI() {
+        Table mainTable = new Table();
+        mainTable.setFillParent(true);
+        stage.addActor(mainTable);
 
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
-        labelStyle.font = skin.getFont("default");
-        labelStyle.fontColor = Color.WHITE;
+        float fontScale = getFontScale();
+        Label.LabelStyle labelStyle = new Label.LabelStyle(skin.getFont("default"), Color.WHITE);
 
         // Gewinner oben
-        Label winnerLabel = new Label("Gewinner: " + winnerName, labelStyle);
-        winnerLabel.setFontScale(2);
-        table.add(winnerLabel).colspan(2).pad(20).row();
+        winnerLabel = new Label("Gewinner: " + winnerName, labelStyle);
+        winnerLabel.setFontScale(2f * fontScale);
 
-        // Tabelle für Kolonien nebeneinander
+        // Kolonien-Statistiken
         Table coloniesTable = new Table();
 
-        // Colony A links
         Table colonyATable = new Table();
-        colonyATable.add(new Label("Colony A", labelStyle)).pad(10).row();
-        colonyATable.add(new Label("Runden überlebt: " + statsA.getRoundsSurvived(), labelStyle)).row();
-        colonyATable.add(new Label("Gesammeltes Essen: " + statsA.getTotalFoodCollected(), labelStyle)).row();
-        colonyATable.add(new Label("Verbleibende Ameisen: " + statsA.getRemainingAnts(), labelStyle)).row();
+        colonyALabel = new Label("Colony A", labelStyle); colonyALabel.setFontScale(fontScale);
+        roundsALabel = new Label("Runden überlebt: " + statsA.getRoundsSurvived(), labelStyle); roundsALabel.setFontScale(fontScale);
+        foodALabel = new Label("Gesammeltes Essen: " + statsA.getTotalFoodCollected(), labelStyle); foodALabel.setFontScale(fontScale);
+        antsALabel = new Label("Verbleibende Ameisen: " + statsA.getRemainingAnts(), labelStyle); antsALabel.setFontScale(fontScale);
 
-        // Colony B rechts
+        colonyATable.add(colonyALabel).pad(10 * fontScale).row();
+        colonyATable.add(roundsALabel).row();
+        colonyATable.add(foodALabel).row();
+        colonyATable.add(antsALabel).row();
+
         Table colonyBTable = new Table();
-        colonyBTable.add(new Label("Colony B", labelStyle)).pad(10).row();
-        colonyBTable.add(new Label("Runden überlebt: " + statsB.getRoundsSurvived(), labelStyle)).row();
-        colonyBTable.add(new Label("Gesammeltes Essen: " + statsB.getTotalFoodCollected(), labelStyle)).row();
-        colonyBTable.add(new Label("Verbleibende Ameisen: " + statsB.getRemainingAnts(), labelStyle)).row();
+        colonyBLabel = new Label("Colony B", labelStyle); colonyBLabel.setFontScale(fontScale);
+        roundsBLabel = new Label("Runden überlebt: " + statsB.getRoundsSurvived(), labelStyle); roundsBLabel.setFontScale(fontScale);
+        foodBLabel = new Label("Gesammeltes Essen: " + statsB.getTotalFoodCollected(), labelStyle); foodBLabel.setFontScale(fontScale);
+        antsBLabel = new Label("Verbleibende Ameisen: " + statsB.getRemainingAnts(), labelStyle); antsBLabel.setFontScale(fontScale);
 
-        coloniesTable.add(colonyATable).expandX().left().pad(20);
-        coloniesTable.add(colonyBTable).expandX().right().pad(20);
-        table.add(coloniesTable).expand().row();
+        colonyBTable.add(colonyBLabel).pad(10 * fontScale).row();
+        colonyBTable.add(roundsBLabel).row();
+        colonyBTable.add(foodBLabel).row();
+        colonyBTable.add(antsBLabel).row();
 
-        // Button zurück zum Hauptmenü
-        TextButton backButton = new TextButton("Zurück zum Hauptmenü", skin);
+        coloniesTable.add(colonyATable).expandX().left().pad(20 * fontScale);
+        coloniesTable.add(colonyBTable).expandX().right().pad(20 * fontScale);
+
+        // Button
+        backButton = new TextButton("Zurück zum Hauptmenü", skin);
+        backButton.getLabel().setFontScale(1.8f); // Button-Schrift statisch
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                screen.getMainGame().setScreen(new StartView(screen.getMainGame()));
+                screen.getMainGame().setScreen(new MenuView(screen.getMainGame()));
                 dispose();
             }
         });
 
-        table.add(backButton).width(250).height(60).pad(20).colspan(2).row();
+        mainTable.top();
+        mainTable.add(winnerLabel).colspan(2).padTop(20 * fontScale).row();
+        mainTable.add(coloniesTable).expand().row();
+        mainTable.add(backButton).width(250).height(60).padBottom(100).colspan(2).row(); // Abstand 100px vom unteren Rand
+    }
+
+    private float getFontScale() {
+        // Referenzhöhe 800, leicht vergrößert
+        return (stage.getViewport().getScreenHeight() / 800f) * 1.4f;
     }
 
     @Override
     public void render(float delta) {
-        // Hintergrundfarbe #202025
         Gdx.gl.glClearColor(0.125f, 0.125f, 0.145f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
         stage.act(delta);
         stage.draw();
     }
 
-    @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
+
+        // Schriftgrößen dynamisch anpassen
+        float fontScale = getFontScale();
+        winnerLabel.setFontScale(2f * fontScale);
+
+        colonyALabel.setFontScale(fontScale);
+        roundsALabel.setFontScale(fontScale);
+        foodALabel.setFontScale(fontScale);
+        antsALabel.setFontScale(fontScale);
+
+        colonyBLabel.setFontScale(fontScale);
+        roundsBLabel.setFontScale(fontScale);
+        foodBLabel.setFontScale(fontScale);
+        antsBLabel.setFontScale(fontScale);
+
+        // Button bleibt statisch
+        backButton.getLabel().setFontScale(1f);
+    }
+
     @Override public void pause() {}
     @Override public void resume() {}
     @Override public void hide() {}
-    @Override
-    public void dispose() {
+    @Override public void dispose() {
         stage.dispose();
         skin.dispose();
-        batch.dispose();
-        font.dispose();
     }
 }

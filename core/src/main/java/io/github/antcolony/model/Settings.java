@@ -22,21 +22,21 @@ public class Settings {
         Settings.difficulty = difficulty;
         switch (difficulty){
             case HARD:
-                antMaxCarryCapacity = 10;
-                anthillFoodStartAmount = 100;
+                antMaxCarryCapacity = 20;
                 earliestDeathAge = 100;
                 latestDeathAge = 300;
+                anthillFoodStartAmount = 100;
                 antQueenFoodPerEgg = 30;
-                queenMaxHP = 100;
+                queenMaxHP = 200;
                 queenDamagePerRound = 3;
                 initialAntAmountPerColony = 75;
                 eggHatchTime = 20;
                 showPheromones = true;
                 break;
             case MEDIUM:
-                antMaxCarryCapacity = 15;
-                earliestDeathAge = 200;
-                latestDeathAge = 400;
+                antMaxCarryCapacity = 30;
+                earliestDeathAge = 300;
+                latestDeathAge = 500;
                 anthillFoodStartAmount = 200;
                 antQueenFoodPerEgg = 25;
                 queenMaxHP = 200;
@@ -46,9 +46,9 @@ public class Settings {
                 showPheromones = true;
                 break;
             default:
-                antMaxCarryCapacity = 20;
-                earliestDeathAge = 300;
-                latestDeathAge = 500;
+                antMaxCarryCapacity = 40;
+                earliestDeathAge = 400;
+                latestDeathAge = 600;
                 anthillFoodStartAmount = 300;
                 antQueenFoodPerEgg = 20;
                 queenMaxHP = 300;
