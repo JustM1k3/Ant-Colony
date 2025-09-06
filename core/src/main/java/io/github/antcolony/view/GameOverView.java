@@ -81,7 +81,7 @@ public class GameOverView implements Screen {
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                screen.getMainGame().setScreen(new StartView(screen.getMainGame()));
+                screen.getMainGame().setScreen(new MenuView(screen.getMainGame()));
                 dispose();
             }
         });
