@@ -176,7 +176,7 @@ public class SettingsView implements Screen {
                         gs.dispose();
                         GameScreen.resetSettingsOpen();
                     }
-                    game.setScreen(new StartView(game));
+                    game.setScreen(new MenuView(game));
                     dispose();
                 }
             });

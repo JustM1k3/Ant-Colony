@@ -7,13 +7,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
-public class StartView implements Screen {
+public class MenuView implements Screen {
 
     private Stage stage;
     private Skin skin;
     private final MainGame game;
 
-    public StartView(MainGame game) {
+    public MenuView(MainGame game) {
         this.game = game;
     }
 
@@ -46,7 +46,7 @@ public class StartView implements Screen {
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new SettingsView(game, StartView.this));
+                game.setScreen(new SettingsView(game, MenuView.this));
             }
         });
 

@@ -146,9 +146,7 @@ public class Map {
      */
     private ArrayList<Location> buildCluster(Location location, int clusterSize) {
         ArrayList<Location> cluster = new ArrayList<>();
-        Set<Location> clusterSet = new HashSet<>();
         cluster.add(location);
-        clusterSet.add(location);
 
         ArrayList<Location> candidates = new ArrayList<>();
         candidates.add(location);
@@ -157,12 +155,8 @@ public class Map {
             List<Location> neighborList = getLocationList(currentLocation);
             Collections.shuffle(neighborList);
             for (Location neighbor : neighborList) {
-                if (neighbor.getXCoordinate() > 0 && neighbor.getXCoordinate() < X_MAP_SIZE - 1 &&
-                    neighbor.getYCoordinate() > 0 && neighbor.getYCoordinate() < Y_MAP_SIZE - 1 &&
-                    !isLocationBorder(neighbor) && !clusterSet.contains(neighbor)
-                ) {
+                if (!isLocationBorder(neighbor) && !cluster.contains(neighbor)) {
                     cluster.add(neighbor);
-                    clusterSet.add(neighbor);
                     candidates.add(neighbor);
                     if (cluster.size() >= clusterSize) {
                         break;
