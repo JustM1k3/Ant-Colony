@@ -38,12 +38,12 @@ public class SettingsView implements Screen {
         Label.LabelStyle labelStyle = new Label.LabelStyle(skin.getFont("default"), Color.BLACK);
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
         buttonStyle.font = skin.getFont("default");
-        buttonStyle.fontColor = Color.BLACK;
-        buttonStyle.overFontColor = Color.DARK_GRAY;
+        buttonStyle.fontColor = Color.WHITE;
+        buttonStyle.overFontColor = Color.BLACK;
         buttonStyle.downFontColor = Color.DARK_GRAY;
 
         // Game Speed
-        Label speedLabel = new Label("Game Speed:", labelStyle);
+        Label speedLabel = new Label("Game Speed:", skin,"white");
         SelectBox<String> speedBox = new SelectBox<String>(skin);
         speedBox.setItems("Slow", "Normal", "Fast");
 
@@ -74,7 +74,7 @@ public class SettingsView implements Screen {
         table.add(speedBox).pad(10).row();
 
         // Game Mode
-        Label modeLabel = new Label("Game Mode:", labelStyle);
+        Label modeLabel = new Label("Game Mode:", skin, "white");
         SelectBox<String> modeBox = new SelectBox<String>(skin);
         modeBox.setItems("Easy", "Normal", "Hard");
 
@@ -114,7 +114,7 @@ public class SettingsView implements Screen {
         table.add(modeBox).pad(10).row();
 
         // Resolution
-        Label resLabel = new Label("Resolution:", labelStyle);
+        Label resLabel = new Label("Resolution:", skin, "white");
         SelectBox<String> resBox = new SelectBox<String>(skin);
         resBox.setItems("800x600", "1280x720", "1920x1080");
         resBox.setSelected(Gdx.graphics.getWidth() + "x" + Gdx.graphics.getHeight());
@@ -134,7 +134,7 @@ public class SettingsView implements Screen {
         table.add(resBox).pad(10).row();
 
         // Pheromone checkbox
-        Label pherLabel = new Label("Pheromone anzeigen:", labelStyle);
+        Label pherLabel = new Label("Pheromone anzeigen:", skin,"white");
         CheckBox pherCheck = new CheckBox("", skin);
         pherCheck.setChecked(Settings.getPheromoneVisibility());
         pherCheck.addListener(new ChangeListener() {
@@ -149,7 +149,7 @@ public class SettingsView implements Screen {
         table.add(pherCheck).pad(10).row();
 
         // Back button
-        TextButton backButton = new TextButton("Back", buttonStyle);
+        TextButton backButton = new TextButton("Back", skin);
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -167,7 +167,7 @@ public class SettingsView implements Screen {
 
         // Quit button
         if (previousScreen instanceof GameScreen) {
-            TextButton quitButton = new TextButton("Quit Game", buttonStyle);
+            TextButton quitButton = new TextButton("Quit Game", skin);
             quitButton.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
