@@ -25,8 +25,10 @@ public class GameScreen implements Screen {
         inputEnabled = enabled;
     }
 
+    // Main game loop: defines what happens during gameplay
     @Override
     public void render(float delta) {
+        // Check if the game is over
         if (game.getController().isGameOver()) {
             String winnerName = getWinnerName();
             game.setScreen(new GameOverView(
@@ -38,16 +40,19 @@ public class GameScreen implements Screen {
             return;
         }
 
+        // Handle input and game updates
         if (inputEnabled) {
             timeSinceLastUpdate += delta;
             UPDATE_INTERVAL = Settings.getGameSpeed();
 
+            // Execute a round when enough time has passed
             if (timeSinceLastUpdate >= UPDATE_INTERVAL) {
                 game.getController().executeNextRound();
                 view.updateMap();
                 timeSinceLastUpdate = 0;
             }
 
+            // Open settings when ESC is pressed
             if (!settingsOpen && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 settingsOpen = true;
                 setInputEnabled(false);
@@ -55,16 +60,18 @@ public class GameScreen implements Screen {
             }
         }
 
+        // Render the map view
         view.render();
     }
 
+    // Determine the winner based on survival rounds
     private String getWinnerName() {
         int roundsA = game.getController().getColonyOneStatistics().getRoundsSurvived();
         int roundsB = game.getController().getColonyTwoStatistics().getRoundsSurvived();
 
         if (roundsA > roundsB) return "Colony A";
         else if (roundsB > roundsA) return "Colony B";
-        else return "Unentschieden";
+        else return "Draw";
     }
 
     @Override public void show() {}
@@ -74,9 +81,11 @@ public class GameScreen implements Screen {
     @Override public void hide() {}
     @Override public void dispose() { view.dispose(); }
 
+    // Reset flag when returning from settings
     public static void resetSettingsOpen(){
         settingsOpen = false;
     }
+
     public MainGame getMainGame(){
         return game;
     }

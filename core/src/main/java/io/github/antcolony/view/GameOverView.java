@@ -20,7 +20,7 @@ public class GameOverView implements Screen {
     private Stage stage;
     private Skin skin;
 
-    // Labels als Member für dynamische Schriftgröße
+    // Labels as members so font size can be adjusted dynamically
     private Label winnerLabel;
     private Label colonyALabel, roundsALabel, foodALabel, antsALabel;
     private Label colonyBLabel, roundsBLabel, foodBLabel, antsBLabel;
@@ -51,29 +51,31 @@ public class GameOverView implements Screen {
         float fontScale = getFontScale();
         Label.LabelStyle labelStyle = new Label.LabelStyle(skin.getFont("default"), Color.WHITE);
 
-        // Gewinner oben
-        winnerLabel = new Label("Gewinner: " + winnerName, labelStyle);
+        // Winner label (top, centered)
+        winnerLabel = new Label("Winner: " + winnerName, labelStyle);
         winnerLabel.setFontScale(2f * fontScale);
 
-        // Kolonien-Statistiken
+        // Colony statistics
         Table coloniesTable = new Table();
 
+        // Colony A stats
         Table colonyATable = new Table();
         colonyALabel = new Label("Colony A", labelStyle); colonyALabel.setFontScale(fontScale);
-        roundsALabel = new Label("Runden überlebt: " + statsA.getRoundsSurvived(), labelStyle); roundsALabel.setFontScale(fontScale);
-        foodALabel = new Label("Gesammeltes Essen: " + statsA.getTotalFoodCollected(), labelStyle); foodALabel.setFontScale(fontScale);
-        antsALabel = new Label("Verbleibende Ameisen: " + statsA.getRemainingAnts(), labelStyle); antsALabel.setFontScale(fontScale);
+        roundsALabel = new Label("Rounds survived: " + statsA.getRoundsSurvived(), labelStyle); roundsALabel.setFontScale(fontScale);
+        foodALabel = new Label("Food collected: " + statsA.getTotalFoodCollected(), labelStyle); foodALabel.setFontScale(fontScale);
+        antsALabel = new Label("Ants remaining: " + statsA.getRemainingAnts(), labelStyle); antsALabel.setFontScale(fontScale);
 
         colonyATable.add(colonyALabel).pad(10 * fontScale).row();
         colonyATable.add(roundsALabel).row();
         colonyATable.add(foodALabel).row();
         colonyATable.add(antsALabel).row();
 
+        // Colony B stats
         Table colonyBTable = new Table();
         colonyBLabel = new Label("Colony B", labelStyle); colonyBLabel.setFontScale(fontScale);
-        roundsBLabel = new Label("Runden überlebt: " + statsB.getRoundsSurvived(), labelStyle); roundsBLabel.setFontScale(fontScale);
-        foodBLabel = new Label("Gesammeltes Essen: " + statsB.getTotalFoodCollected(), labelStyle); foodBLabel.setFontScale(fontScale);
-        antsBLabel = new Label("Verbleibende Ameisen: " + statsB.getRemainingAnts(), labelStyle); antsBLabel.setFontScale(fontScale);
+        roundsBLabel = new Label("Rounds survived: " + statsB.getRoundsSurvived(), labelStyle); roundsBLabel.setFontScale(fontScale);
+        foodBLabel = new Label("Food collected: " + statsB.getTotalFoodCollected(), labelStyle); foodBLabel.setFontScale(fontScale);
+        antsBLabel = new Label("Ants remaining: " + statsB.getRemainingAnts(), labelStyle); antsBLabel.setFontScale(fontScale);
 
         colonyBTable.add(colonyBLabel).pad(10 * fontScale).row();
         colonyBTable.add(roundsBLabel).row();
@@ -83,9 +85,9 @@ public class GameOverView implements Screen {
         coloniesTable.add(colonyATable).expandX().left().pad(20 * fontScale);
         coloniesTable.add(colonyBTable).expandX().right().pad(20 * fontScale);
 
-        // Button
-        backButton = new TextButton("Zurück zum Hauptmenü", skin);
-        backButton.getLabel().setFontScale(1.8f); // Button-Schrift statisch
+        // Back to menu button
+        backButton = new TextButton("Back to Main Menu", skin);
+        backButton.getLabel().setFontScale(1.8f); // Button text size stays fixed
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -94,14 +96,15 @@ public class GameOverView implements Screen {
             }
         });
 
+        // Layout structure
         mainTable.top();
         mainTable.add(winnerLabel).colspan(2).padTop(20 * fontScale).row();
         mainTable.add(coloniesTable).expand().row();
-        mainTable.add(backButton).width(250).height(60).padBottom(100).colspan(2).row(); // Abstand 100px vom unteren Rand
+        mainTable.add(backButton).width(250).height(60).padBottom(100).colspan(2).row(); // 100px margin from bottom
     }
 
     private float getFontScale() {
-        // Referenzhöhe 800, leicht vergrößert
+        // Scale font size relative to a reference height of 800px
         return (stage.getViewport().getScreenHeight() / 800f) * 1.4f;
     }
 
@@ -117,7 +120,7 @@ public class GameOverView implements Screen {
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
 
-        // Schriftgrößen dynamisch anpassen
+        // Update font sizes when window is resized
         float fontScale = getFontScale();
         winnerLabel.setFontScale(2f * fontScale);
 
@@ -131,7 +134,7 @@ public class GameOverView implements Screen {
         foodBLabel.setFontScale(fontScale);
         antsBLabel.setFontScale(fontScale);
 
-        // Button bleibt statisch
+        // Button font size remains fixed
         backButton.getLabel().setFontScale(1f);
     }
 

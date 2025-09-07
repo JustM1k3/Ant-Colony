@@ -24,6 +24,7 @@ public class SettingsView implements Screen {
 
     @Override
     public void show() {
+        // Initialize stage and UI skin
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         Gdx.input.setInputProcessor(stage);
@@ -31,6 +32,7 @@ public class SettingsView implements Screen {
     }
 
     private void setupUI() {
+        // Root layout
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
@@ -42,11 +44,12 @@ public class SettingsView implements Screen {
         buttonStyle.overFontColor = Color.BLACK;
         buttonStyle.downFontColor = Color.DARK_GRAY;
 
-        // Game Speed
-        Label speedLabel = new Label("Game Speed:", skin,"white");
-        SelectBox<String> speedBox = new SelectBox<String>(skin);
+        // Game Speed selection
+        Label speedLabel = new Label("Game Speed:", skin, "white");
+        SelectBox<String> speedBox = new SelectBox<>(skin);
         speedBox.setItems("Slow", "Normal", "Fast");
 
+        // Initialize selection from current setting
         Settings.Speed gameSpeed = Settings.getGameSpeedSetting();
         if (gameSpeed == Settings.Speed.SLOW) {
             speedBox.setSelected("Slow");
@@ -56,6 +59,7 @@ public class SettingsView implements Screen {
             speedBox.setSelected("Fast");
         }
 
+        // Update setting when user changes value
         speedBox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -73,11 +77,12 @@ public class SettingsView implements Screen {
         table.add(speedLabel).pad(10);
         table.add(speedBox).pad(10).row();
 
-        // Game Mode
+        // Difficulty selection
         Label modeLabel = new Label("Game Mode:", skin, "white");
-        SelectBox<String> modeBox = new SelectBox<String>(skin);
+        SelectBox<String> modeBox = new SelectBox<>(skin);
         modeBox.setItems("Easy", "Normal", "Hard");
 
+        // Initialize selection from current setting
         Settings.Difficulty currentDifficulty = Settings.getDifficulty();
         if (currentDifficulty == null) {
             currentDifficulty = Settings.Difficulty.EASY;
@@ -92,6 +97,7 @@ public class SettingsView implements Screen {
             modeBox.setSelected("Hard");
         }
 
+        // Disable difficulty change during an active game
         if (previousScreen instanceof GameScreen) {
             modeBox.setDisabled(true);
         } else {
@@ -113,12 +119,13 @@ public class SettingsView implements Screen {
         table.add(modeLabel).pad(10);
         table.add(modeBox).pad(10).row();
 
-        // Resolution
+        // Resolution selection
         Label resLabel = new Label("Resolution:", skin, "white");
-        SelectBox<String> resBox = new SelectBox<String>(skin);
+        SelectBox<String> resBox = new SelectBox<>(skin);
         resBox.setItems("800x600", "1280x720", "1920x1080");
         resBox.setSelected(Gdx.graphics.getWidth() + "x" + Gdx.graphics.getHeight());
 
+        // Apply resolution change
         resBox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -133,8 +140,8 @@ public class SettingsView implements Screen {
         table.add(resLabel).pad(10);
         table.add(resBox).pad(10).row();
 
-        // Pheromone checkbox
-        Label pherLabel = new Label("Pheromone anzeigen:", skin,"white");
+        // Pheromone visibility toggle
+        Label pherLabel = new Label("Show Pheromones:", skin, "white");
         CheckBox pherCheck = new CheckBox("", skin);
         pherCheck.setChecked(Settings.getPheromoneVisibility());
         pherCheck.addListener(new ChangeListener() {
@@ -154,8 +161,7 @@ public class SettingsView implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (previousScreen instanceof GameScreen) {
-                    GameScreen gs = (GameScreen) previousScreen;
-                    gs.setInputEnabled(true);
+                    ((GameScreen) previousScreen).setInputEnabled(true);
                 }
                 game.setScreen(previousScreen);
                 GameScreen.resetSettingsOpen();
@@ -165,17 +171,14 @@ public class SettingsView implements Screen {
 
         table.add(backButton).colspan(2).width(150).height(60).pad(10).row();
 
-        // Quit button
+        // Quit button (only visible if opened from GameScreen)
         if (previousScreen instanceof GameScreen) {
             TextButton quitButton = new TextButton("Quit Game", skin);
             quitButton.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
-                    if (previousScreen instanceof GameScreen) {
-                        GameScreen gs = (GameScreen) previousScreen;
-                        gs.dispose();
-                        GameScreen.resetSettingsOpen();
-                    }
+                    ((GameScreen) previousScreen).dispose();
+                    GameScreen.resetSettingsOpen();
                     game.setScreen(new MenuView(game));
                     dispose();
                 }
@@ -186,6 +189,7 @@ public class SettingsView implements Screen {
 
     @Override
     public void render(float delta) {
+        // Clear screen and render stage
         Gdx.gl.glClearColor(0.125f, 0.125f, 0.145f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act(delta);
@@ -197,12 +201,10 @@ public class SettingsView implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
-    @Override
-    public void hide() {}
-    @Override
-    public void pause() {}
-    @Override
-    public void resume() {}
+    @Override public void hide() {}
+    @Override public void pause() {}
+    @Override public void resume() {}
+
     @Override
     public void dispose() {
         stage.dispose();

@@ -19,6 +19,7 @@ public class MenuView implements Screen {
 
     @Override
     public void show() {
+        // Create stage and skin for UI
         stage = new Stage(new ScreenViewport());
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         Gdx.input.setInputProcessor(stage);
@@ -27,14 +28,17 @@ public class MenuView implements Screen {
     }
 
     private void setupUI() {
+        // Root table for layout
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
 
+        // Main menu buttons
         TextButton startButton = new TextButton("Start Game", skin);
         TextButton settingsButton = new TextButton("Settings", skin);
         TextButton exitButton = new TextButton("Exit", skin);
 
+        // Start game button → begin a new session
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -43,6 +47,7 @@ public class MenuView implements Screen {
             }
         });
 
+        // Settings button → open settings screen
         settingsButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -50,6 +55,7 @@ public class MenuView implements Screen {
             }
         });
 
+        // Exit button → close application
         exitButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -57,6 +63,7 @@ public class MenuView implements Screen {
             }
         });
 
+        // Add buttons to table layout
         table.add(startButton).width(200).height(60).pad(10).row();
         table.add(settingsButton).width(200).height(60).pad(10).row();
         table.add(exitButton).width(200).height(60).pad(10).row();
@@ -64,9 +71,11 @@ public class MenuView implements Screen {
 
     @Override
     public void render(float delta) {
+        // Clear screen
         Gdx.gl.glClearColor(0.125f, 0.125f, 0.145f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
+        // Update and draw stage
         stage.act(delta);
         stage.draw();
     }
@@ -82,10 +91,7 @@ public class MenuView implements Screen {
         if(stage != null) stage.getViewport().update(width, height, true);
     }
 
-    @Override
-    public void hide() {}
-    @Override
-    public void pause() {}
-    @Override
-    public void resume() {}
+    @Override public void hide() {}
+    @Override public void pause() {}
+    @Override public void resume() {}
 }
