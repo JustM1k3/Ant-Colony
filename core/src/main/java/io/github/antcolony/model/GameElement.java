@@ -17,7 +17,7 @@ public abstract class GameElement {
         return location;
     }
 
-    public void setLocation(Location location) {
+    protected void setLocation(Location location) {
         this.location = location;
     }
 }
