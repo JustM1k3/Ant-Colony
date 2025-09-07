@@ -127,10 +127,14 @@ public class GameOverView implements Screen {
 
     @Override
     public void resize(int width, int height) {
+        if (width == 0) width = 1;   // Never 0-Width
+        if (height == 0) height = 1; // Never 0-Height
+
         stage.getViewport().update(width, height, true);
 
         // Update font sizes when window is resized
-        float fontScale = getFontScale();
+        float fontScale = Math.max(0.1f, getFontScale()); // Mindestgröße 0.1f
+
         winnerLabel.setFontScale(2f * fontScale);
 
         colonyALabel.setFontScale(fontScale);
@@ -150,6 +154,7 @@ public class GameOverView implements Screen {
         // Button font size remains fixed
         backButton.getLabel().setFontScale(1f);
     }
+
 
     @Override public void pause() {}
     @Override public void resume() {}
