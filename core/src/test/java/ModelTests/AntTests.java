@@ -37,10 +37,6 @@ public class AntTests {
 
         //test if ant can only move once a turn
         assertFalse(ant.moveInDirection(Direction.UP));
-        ant.resetHasMoved();
-
-        //test if resetHasMoved() works
-        assertTrue(ant.moveInDirection(Direction.UP));
     }
 
     @Test
@@ -120,9 +116,9 @@ public class AntTests {
     @Test
     void testPickUpFood(){
         //food in range
-        Food foodClose = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+1),30);
+        Food foodClose = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+1),50);
         //food out of range
-        Food foodFar = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),30);
+        Food foodFar = new Food(new Location(spawnLocation.getXCoordinate(), spawnLocation.getYCoordinate()+5),50);
 
         //test if pickUpFood works
         assertEquals(ant.pickUpFood(foodClose), Settings.getAntMaxCarryCapacity());

@@ -16,8 +16,8 @@ public class GameController {
 
     public GameController(Map map){
         this.map = map;
-        colonyOne = new SoftwareAgent1(map.getAntColonyA(), map.getAntHill(0).getAntQueen());
-        colonyTwo = new SoftwareAgent2(map.getAntColonyB(), map.getAntHill(1).getAntQueen());
+        colonyOne = new SoftwareAgent1(map.getAntColonyA(), map.getAntHill(0).getAntQueen()); // Farbe Rot
+        colonyTwo = new SoftwareAgent2(map.getAntColonyB(), map.getAntHill(1).getAntQueen()); // Farbe Blau
         colonyOneStatistics = new Statistics(0);
         colonyTwoStatistics = new Statistics(1);
     }

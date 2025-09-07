@@ -188,6 +188,9 @@ public class Ant extends GameElement{
         return surroundings;
     }
 
+    /**
+     * If the ant isn't close enough, it'll return 0
+     * */
     public int pickUpFood(Food food){
         if(getLocation().getDistance(food.getLocation()) == 0){
             int remainingCapacity = MAX_CARRY_CAPACITY - carriedFood;
@@ -199,6 +202,10 @@ public class Ant extends GameElement{
         }
     }
 
+    /**
+     * @return true, if the ant close enough to the anthill and deposits its food
+     *
+     * */
     public boolean depositFood(){
         if(getLocation().getDistance(antHill.getLocation()) == 0){
             antHill.depositFood(carriedFood);
@@ -259,7 +266,7 @@ public class Ant extends GameElement{
         return colonyID;
     }
 
-    public void resetHasMoved(){
+    protected void resetHasMoved(){
         hasMoved = false;
     }
 
@@ -275,6 +282,9 @@ public class Ant extends GameElement{
         return antHill.getLocation();
     }
 
+    /**
+     * Provides the ants with the ability to store 10 integer values.
+     * */
     public int[] getMemory() {
         return antMemory;
     }
