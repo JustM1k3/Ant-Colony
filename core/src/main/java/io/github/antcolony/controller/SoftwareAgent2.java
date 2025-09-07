@@ -141,8 +141,9 @@ public class SoftwareAgent2 extends Hivemind{
                         Location foodLocation = new Location(food.getLocation());
                         ant.moveToward(foodLocation);
                         moveInRandomDirection(ant);
-                        ant.pickUpFood(food);
-                        ant.getMemory()[0] = memory.CREATE_TRACE.ordinal();
+                        if(ant.pickUpFood(food) > 0) {
+                            ant.getMemory()[0] = memory.CREATE_TRACE.ordinal();
+                        }
                         return;
                     }
                 }
@@ -158,7 +159,6 @@ public class SoftwareAgent2 extends Hivemind{
             for(int j = 0; j < ant.getSurroundings().length; j++){
                 if(!ant.getSurroundings()[i][j].isEmpty()){
                     if(ant.getLocation().getDistance(ant.getAntHillLocation()) == 0){
-                        ant.addPheromone(ant.createNewPheromoneTrace());
                         ant.getMemory()[0] = memory.SCOUTING.ordinal();
                         int scoutingDirection = random.nextInt(4);
                         ant.getMemory()[1] = scoutingDirection;
@@ -209,16 +209,6 @@ public class SoftwareAgent2 extends Hivemind{
             }
         }
 
-        if(closePheromones.isEmpty()){
-            ant.getMemory()[0] = memory.SCOUTING.ordinal();
-            return;
-        }
-
-        if(closePheromones.stream().filter(p -> p.getLocation().getDistance(ant.getLocation()) == 0).toArray().length > 0){
-            if(random.nextInt(3) != 2) {
-                closePheromones.removeIf(p -> p.getLocation().getDistance(ant.getLocation()) != 0);
-            }
-        }
         if(closePheromones.isEmpty()){
             ant.moveInDirection(ant.getLastMove());
             moveInRandomDirection(ant);
