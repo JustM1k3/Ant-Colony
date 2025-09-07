@@ -36,7 +36,7 @@ public class SoftwareAgent1 extends Hivemind{
         super(antList,queen );
     }
     private enum Memory {
-        INIT, SCOUT, COLLECTING, TO_FOOD
+        INIT, SCOUT, COLLECTING, TO_FOOD, TO_HOME
     }
 
     // Memory:
@@ -45,121 +45,145 @@ public class SoftwareAgent1 extends Hivemind{
     // 2: Last Move
     // 3: Creating TraceID
     // 4: Following Trace -> if 0, no trace if followed
+    // 5: Border Collisions
     // 8: Last x-coord
     // 9: Last y-coord
 
-
-
     // Pheromones:
-    // Pheromones with the ID 0 are always "FROM_HOME" Pheromones
-    // Pheromones with the ID 1 - 999 are always "TO_HOME" Pheromones
+    // Pheromones with the ID 0 - 999 are always "TO_HOME" Pheromones
     // All other pheromones leads to food
+
     @Override
     public void antBehaviour(Ant ant) {
         if(ant.getMemory()[0] == Memory.INIT.ordinal()){
-            // Setting the "Ant mode"
-            ant.getMemory()[0] = Memory.SCOUT.ordinal();
-            ant.getMemory()[1] = random.nextInt(4);
-            ant.getMemory()[5] = Pheromone.INITIAL_INTENSITY/Pheromone.DILUTION_RATE;
-            createNewTrace(ant, new int[] {1,1000}); // creating "TO_HOME" Pheromones
+            ant.getMemory()[0] = Memory.SCOUT.ordinal(); // Setting the "Ant mode"
+            ant.getMemory()[1] = random.nextInt(4); // Setting a random direction
         }
         if(ant.getMemory()[0] == Memory.SCOUT.ordinal()) {
             scoutBehaviour(ant);
         }
         else if(ant.getMemory()[0] == Memory.COLLECTING.ordinal()){
             collectingBehaviour(ant);
-        } else if(ant.getMemory()[4] != 0){
+        }
+        else if(ant.getMemory()[0] == Memory.TO_HOME.ordinal()){
+            scoutBehaviour(ant);
+        }
+        else if(ant.getMemory()[4] != 0){
             followTrace(ant);
         }
 
-        if(ant.getMemory()[5] == 0){
-            ant.getMemory()[3] = 0;
-            ant.getMemory()[5] = Pheromone.INITIAL_INTENSITY/Pheromone.DILUTION_RATE;
-        }
-
-        if(ant.getMemory()[3] != 0){
-            ant.getMemory()[5] = ant.getMemory()[5] - 1;
+        if(ant.getMemory()[3] != 0){ // If the ant has an "Creating TraceID" set, it'll add a pheromone at the end of its turn
             ant.addPheromone(ant.getMemory()[3]);
         }
     }
 
+    /**
+     * Defines the behavior of an ant in "SCOUT or TO_HOME" mode.
+     * It searches for food, follows pheromone traces, or moves around to explore.
+     */
     private void scoutBehaviour(Ant ant){
         List<GameElement> surroundings = getSurroundingsAsList(ant);
         for (GameElement element : surroundings) {
             if (element instanceof Food) {
-                if(!handleFoodCollection(ant, element)){
-                    if(!moveToLocation(((Food) element).getLocation(), ant, 1)){
-                        if(!moveToLocation(((Food) element).getLocation(), ant, 2)){
-                            executeMove(ant);
-                        }
-                        return;
-                    }
-                }
+                handleFoodCollection(ant, element);
                 break;
             }
         }
-
         if(ant.getMemory()[4] != 0){
             followTrace(ant);
             return;
         }else if(searchForFollowingTrace(ant)) {
+            //ant.getMemory()[0] = Memory.SCOUT.ordinal();
             followTrace(ant);
             return;
         }
 
+        // If in TO_HOME mode, the ant will go straight to the anthill until it finds Food or a pheromone trace
+        if(ant.getMemory()[0] == Memory.TO_HOME.ordinal()){
+            surroundings.forEach(element -> {
+                if(element instanceof AntHill && (((AntHill) element).getColonyID() == ant.getColonyID())){
+                    ant.getMemory()[0] = Memory.SCOUT.ordinal();
+                }
+            });
+            moveToward(ant.getAntHillLocation(), ant);
+            return;
+        }
         executeMove(ant);
     }
 
+    /**
+     * If an ant find food it tries to pick it up.
+     * If it didn't picked it up, it's most likely because it can't reach it, so it need to get closer.
+     * If the food got picked up, the ant switches to "COLLECTING" mode
+     */
+    private void handleFoodCollection(Ant ant, GameElement foodElement){
+        Food food = (Food) foodElement;
+        int pickUpAmount = ant.pickUpFood(food);
+
+        if(pickUpAmount > 0){
+            switchAntMode(ant, Memory.COLLECTING);
+
+            //Every time an ant finds foot, it starts to create "TO_FOOD" pheromones
+            createNewTrace(ant, new int[] {1000,10000});
+            collectingBehaviour(ant);
+            return;
+        }
+        ant.moveToward(food.getLocation());
+    }
+
+
+    /**
+     * The ant tries to follow a "TO_HOME" Trace. If it can't find a trace nearby it moves randomly in the direction
+     * it came from before picking up the food.
+     */
     private void collectingBehaviour(Ant ant){
+        // If there is the correct Anthill nearby, the ant will deposit it's food
         List<GameElement> surroundings = getSurroundingsAsList(ant);
         for (GameElement element : surroundings) {
             if (element instanceof AntHill && ((AntHill) element).getColonyID() == ant.getColonyID()) {
-                depositFood(ant, (AntHill) element);
+                //The ant deposits it's food in the hill and switches its mode to SCOUT again.
+                if(ant.depositFood()){
+                    switchAntMode(ant, Memory.SCOUT);
+                    antBehaviour(ant);
+                    return;
+                }
+                // depositFood returns false, the ant cant reach the anthill and needs to get closer to it
+                moveToward(ant.getAntHillLocation(), ant);
                 return;
             }
         }
-
-        if(ant.getMemory()[4] != 0){
-            followTrace(ant);
-            return;
-        }else if(searchForFollowingTrace(ant)) {
-            followTrace(ant);
-            return;
-        }
-
-        executeMove(ant);
+        moveToward(ant.getAntHillLocation(), ant);
     }
 
-//    private void toFoodBehaviour(Ant ant){
-//        List<GameElement> surroundings = getSurroundingsAsList(ant);
-//        for (GameElement element : surroundings) {
-//            if (element instanceof Food) {
-//                if(handleFoodCollection(ant, element)){
-//                    return;
-//                }else{
-//                    if(!moveToLocation(((Food) element).getLocation(), ant, 1)){
-//                        moveToLocation(((Food) element).getLocation(), ant, 2);
-//                    }
-//                };
-//            }
-//        }
-//        if(ant.getMemory()[4] != 0){
-//            followTrace(ant);
-//            return;
-//        }else if(searchForFollowingTrace(ant)) {
-//            followTrace(ant);
-//            return;
-//        }
-//        executeMove(ant);
-//    }
+    /**
+     * Moves the ant one step towards its home anthill and handles obstacles if it gets stuck.
+     */
+    private void moveToward(Location location, Ant ant){
+        ant.getMemory()[8] = ant.getLocation().getXCoordinate();
+        ant.getMemory()[9] = ant.getLocation().getYCoordinate();
+        Location antLocation = ant.getLocation();
+        Direction direction = ant.moveToward(location);
+        if(direction != null){
+            ant.getMemory()[2] = direction.ordinal();
+            if(antLocation == ant.getLocation()){
+                handleObstacles(translateDirectionToSurrounding(direction), ant);
+            }
+        }
+    }
 
+    /**
+     * The logic for following a pheromone trace. The ant looks for the next pheromone
+     * in the trace and moves towards it. Switches to random movement if trace is lost
+     */
     private void followTrace(Ant ant){
-        List<Pheromone> surroundingPheromonesList = getPheromonesInTargetDirection(ant);
-        List<Pheromone> followingTrace = surroundingPheromonesList.stream()
+        List<Pheromone> followingTrace = getPheromonesInTargetDirection(ant).stream()
             .filter(pheromone -> pheromone.getPheromoneTraceId() == ant.getMemory()[4])
-            .collect(Collectors.toList());
+            .toList();
 
         Location alreadyVisited = new Location(ant.getMemory()[8], ant.getMemory()[9]);
+
+        // Filters out the Pheromone which isn't an alreadyVisited pheromone or the one the ant is standing on at the moment
+        // After that it takes the pheromone with the lowest intensity because thats the one closest to the Food
         Optional<Pheromone> latestPheromone = followingTrace.stream()
             .filter(pheromone -> pheromone.getLocation() != alreadyVisited && pheromone.getLocation() != ant.getLocation())
             .min(Comparator.comparingInt(Pheromone::getCurrentIntensity));
@@ -186,7 +210,7 @@ public class SoftwareAgent1 extends Hivemind{
         }
     }
 
-    private Direction getNewDirection(Direction oldDirection){
+    private Direction getNewRandomDirection(Direction oldDirection){
         Direction newDirection;
         do {
             newDirection = Direction.values()[random.nextInt(4)];
@@ -195,9 +219,12 @@ public class SoftwareAgent1 extends Hivemind{
         return newDirection;
     }
 
+    /**
+     * Moves the ant in a random direction leading in the target direction
+     * ensures, that the ant doesn't go backwards
+     */
     private int moveInRandomDirection(Direction direction, Ant ant) {
         List<Direction> directionList = new ArrayList<>();
-
         switch (direction) {
             case UP:
                 directionList = Arrays.asList(Direction.UP, Direction.LEFT, Direction.RIGHT);
@@ -212,7 +239,6 @@ public class SoftwareAgent1 extends Hivemind{
                 directionList = Arrays.asList(Direction.LEFT, Direction.UP, Direction.DOWN);
                 break;
         }
-
         List<Direction> shuffle = new ArrayList<>(directionList);
         Collections.shuffle(shuffle, random);
 
@@ -224,6 +250,12 @@ public class SoftwareAgent1 extends Hivemind{
         return -1;
     }
 
+    /**
+     * Executes the primary movement logic for an ant witch doesn't follows a trace. Every second move it tries to move the ant in its
+     * target direction, the other times it moves the ant random with moveInRandomDirection.
+     * It reacts to collisions with borders or obstacles, and adjusts its direction.
+     * If an ant collides a second time with a border, the ant gets set into TO_HOME mode
+     */
     private boolean executeMove(Ant ant){
         Direction lastMove = Direction.values()[ant.getMemory()[2]];
         Direction targetDirection = Direction.values()[ant.getMemory()[1]];
@@ -235,7 +267,12 @@ public class SoftwareAgent1 extends Hivemind{
                 List<GameElement> directionSurroundings = ant.getSurroundings(translateDirectionToSurrounding(targetDirection));
                 if (!(directionSurroundings.isEmpty()) && directionSurroundings.get(0) instanceof Border) {
                     // Found no Food in this direction... switching direction
-                    ant.getMemory()[1] = getNewDirection(targetDirection).ordinal();
+                    ant.getMemory()[1] = getNewRandomDirection(targetDirection).ordinal();
+                    ant.getMemory()[5] = ant.getMemory()[5] + 1; // adding one border collisions
+                    if(ant.getMemory()[5] >= 2){
+                        switchAntMode(ant, Memory.TO_HOME);
+                        antBehaviour(ant);
+                    }
                     return executeMove(ant);
                 } else if (!(directionSurroundings.isEmpty()) && (!directionSurroundings.get(0).isStackable())) {
                     return handleObstacles(translateDirectionToSurrounding(targetDirection), ant);
@@ -253,6 +290,10 @@ public class SoftwareAgent1 extends Hivemind{
         }
     }
 
+    /**
+     * Moves the ant one step closer to a target location. `prioWay` determines
+     * whether to align the X or Y axis first.
+     */
     private boolean moveToLocation(Location location, Ant ant, int prioWay) {
         Direction direction = null;
 
@@ -290,6 +331,10 @@ public class SoftwareAgent1 extends Hivemind{
         return false;
     }
 
+    /**
+     * Obstacle avoidance logic. If the path is blocked,
+     * the ant tries to move sideways.
+     */
     private boolean handleObstacles(Surrounding surrounding, Ant ant){
         List<GameElement> listElements;
         switch (surrounding){
@@ -315,42 +360,17 @@ public class SoftwareAgent1 extends Hivemind{
         return false;
     }
 
-    private boolean handleFoodCollection(Ant ant, GameElement foodElement){
-        Food food = (Food) foodElement;
-        int pickUpAmount = ant.pickUpFood(food);
-
-        if(pickUpAmount > 0){
-            // Switching mode to collecting mode
-            ant.getMemory()[0] = Memory.COLLECTING.ordinal();
-            //switching direction to opposite
-            Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
-            ant.getMemory()[1] = reversedDirection.ordinal();
-            ant.getMemory()[3] = 0;
-            ant.getMemory()[4] = 0;
-            if(searchForFollowingTrace(ant)){
-                createNewTrace(ant, new int[] {1000,10000});
-            }
-            collectingBehaviour(ant);
-            return true;
-        }
-        return false;
-        //scoutBehaviour(ant);
-    }
-
+    /**
+     * Scans the ant's surroundings for pheromone traces. If a trace is found,
+     * the ant stores its ID to follow it.
+     */
     private boolean searchForFollowingTrace(Ant ant){
-        int[] idRange = {1000, 10000};
-        if(ant.getMemory()[0] == Memory.COLLECTING.ordinal()){
-            idRange[0] = 0;
-            idRange[1] = 1000;
-        }
-
         List<Pheromone> surroundingPheromonesList = getSurroundingPheromonesAsList(ant);
 
         if(!surroundingPheromonesList.isEmpty()){
             Optional<Pheromone> followUpTrace = surroundingPheromonesList.stream()
-                .filter(pheromone -> (pheromone.getPheromoneTraceId() >= idRange[0] && pheromone.getPheromoneTraceId() < idRange[1]
-                    && pheromone.getPheromoneTraceId() != ant.getMemory()[3]))
-                .min(Comparator.comparingInt(Pheromone::getCurrentIntensity));
+                .filter(pheromone -> (pheromone.getPheromoneTraceId() != ant.getMemory()[3]))
+                .max(Comparator.comparingInt(Pheromone::getCurrentIntensity));
             if(followUpTrace.isPresent()){
                 ant.getMemory()[4] = followUpTrace.get().getPheromoneTraceId();
                 return true;
@@ -359,21 +379,16 @@ public class SoftwareAgent1 extends Hivemind{
         return false;
     }
 
-    private Direction reverseDirection(Direction dir) {
-        switch (dir) {
-            case UP: return Direction.DOWN;
-            case DOWN: return Direction.UP;
-            case LEFT: return Direction.RIGHT;
-            default: return Direction.LEFT;
-        }
-    }
-
+    /**
+     * Creates a new pheromone trail with a random ID within the given bounds.
+     * It calls itself recursively if the generated ID already exists.
+     */
     private void createNewTrace(Ant ant, int[] bound){
         int traceID = random.nextInt(bound[0], bound[1]);
         try{
             ant.createNewPheromoneTrace(traceID);
+            ant.addPheromone(traceID);
             // setting SET_TRACE mode...
-            ant.getMemory()[5] = Pheromone.INITIAL_INTENSITY/Pheromone.DILUTION_RATE;
             ant.getMemory()[3] = traceID;
         }catch (TraceAlreadyExistsException e){
             createNewTrace(ant, bound);
@@ -395,48 +410,42 @@ public class SoftwareAgent1 extends Hivemind{
     }
 
     private List<Pheromone> getPheromonesInTargetDirection(Ant ant){
-        // TODO logik zum bekommen von passenden x und y...
         List<Pheromone> allPheromones = getSurroundingPheromonesAsList(ant);
-        int minX = 0;
-        int maxX = 0;
-        int minY = 0;
-        int maxY = 0;
+        int antX = ant.getLocation().getXCoordinate();
+        int antY = ant.getLocation().getYCoordinate();
+        int minX,maxX,minY,maxY;
         switch (Direction.values()[ant.getMemory()[1]]){
             case UP:
-                minX = ant.getLocation().getXCoordinate() - 1;
-                maxX = ant.getLocation().getXCoordinate() + 1;
-                minY = ant.getLocation().getYCoordinate();
-                maxY = ant.getLocation().getYCoordinate() + 1;
+                minX = antX - 1;
+                maxX = antX + 1;
+                minY = antY;
+                maxY = antY + 1;
                 break;
             case RIGHT:
-                minX = ant.getLocation().getXCoordinate();
-                maxX = ant.getLocation().getXCoordinate() + 1;
-                minY = ant.getLocation().getYCoordinate() - 1;
-                maxY = ant.getLocation().getYCoordinate() + 1;
+                minX = antX;
+                maxX = antX + 1;
+                minY = antY - 1;
+                maxY = antY + 1;
                 break;
             case DOWN:
-                minX = ant.getLocation().getXCoordinate() - 1;
-                maxX = ant.getLocation().getXCoordinate() + 1;
-                minY = ant.getLocation().getYCoordinate() - 1;
-                maxY = ant.getLocation().getYCoordinate();
+                minX = antX - 1;
+                maxX = antX + 1;
+                minY = antY - 1;
+                maxY = antY;
                 break;
             default:
-                minX = ant.getLocation().getXCoordinate() - 1;
-                maxX = ant.getLocation().getXCoordinate();
-                minY = ant.getLocation().getYCoordinate() - 1;
-                maxY = ant.getLocation().getYCoordinate() + 1;
+                minX = antX - 1;
+                maxX = antX;
+                minY = antY - 1;
+                maxY = antY + 1;
                 break;
         }
         List<Pheromone> pheromonesInTargetDirection = new ArrayList<>();
 
-        int finalMinX = minX;
-        int finalMaxX = maxX;
-        int finalMinY = minY;
-        int finalMaxY = maxY;
         allPheromones.forEach(pheromone -> {
             int pX = pheromone.getLocation().getXCoordinate();
             int pY = pheromone.getLocation().getYCoordinate();
-            if(pX >= finalMinX && pX <= finalMaxX && pY >= finalMinY && pY <= finalMaxY){
+            if(pX >= minX && pX <= maxX && pY >= minY && pY <= maxY){
                 pheromonesInTargetDirection.add(pheromone);
             }
         });
@@ -458,25 +467,29 @@ public class SoftwareAgent1 extends Hivemind{
         return surroundingsList;
     }
 
-    private void depositFood(Ant ant, AntHill antHill){
-        if(ant.depositFood()){
-            Direction reversedDirection = reverseDirection(Direction.values()[ant.getMemory()[1]]);
-            ant.getMemory()[0] = Memory.SCOUT.ordinal();
-            ant.getMemory()[1] = reversedDirection.ordinal();
-            ant.getMemory()[3] = 0;
-            ant.getMemory()[4] = 0;
-            if(searchForFollowingTrace(ant)){
-                ant.getMemory()[0] = Memory.SCOUT.ordinal();
-                createNewTrace(ant, new int[] {1, 1000});
-            }
-            antBehaviour(ant);
-            return;
+    private void switchAntMode(Ant ant, Memory mode){
+
+        ant.getMemory()[0] = mode.ordinal();
+        //switching direction to opposite
+        Direction reverseDirection;
+        switch (Direction.values()[ant.getMemory()[1]]) {
+            case UP:
+                reverseDirection = Direction.DOWN;
+                break;
+            case DOWN:
+                reverseDirection = Direction.UP;
+                break;
+            case LEFT:
+                reverseDirection = Direction.RIGHT;
+                break;
+            default:
+                reverseDirection = Direction.LEFT;
+                break;
         }
-        if(!moveToLocation(antHill.getLocation(), ant, 1)){
-            if(!moveToLocation(antHill.getLocation(), ant, 2)){
-                executeMove(ant);
-            }
-        }
+        ant.getMemory()[1] = reverseDirection.ordinal();
+        ant.getMemory()[3] = 0; // resetting the "creating Pheromone slot"
+        ant.getMemory()[4] = 0; // resetting the "follow Pheromone"
+        ant.getMemory()[5] = 0; // resetting border collisions
     }
 
     @Override

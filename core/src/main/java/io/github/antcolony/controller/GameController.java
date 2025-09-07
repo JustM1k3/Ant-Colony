@@ -66,14 +66,12 @@ public class GameController {
             }
             gameOver = true;
             updateStatistics();
-            System.out.println(colonyOneStatistics + "\n" + colonyTwoStatistics);
         }
         //both colonies are dead
         if((map.getAntHill(0).getAntQueen().getHealth() <= 0 && map.getAntColonyA().isEmpty()) &&
             (map.getAntHill(1).getAntQueen().getHealth() <= 0 && map.getAntColonyB().isEmpty())){
             gameOver = true;
             updateStatistics();
-            System.out.println(colonyOneStatistics + "\n" + colonyTwoStatistics);
         }
     }
 
