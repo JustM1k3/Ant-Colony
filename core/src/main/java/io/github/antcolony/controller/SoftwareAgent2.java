@@ -209,38 +209,36 @@ public class SoftwareAgent2 extends Hivemind{
             }
         }
 
+        if(closePheromones.isEmpty()){
+            ant.getMemory()[0] = memory.SCOUTING.ordinal();
+            return;
+        }
+
         if(closePheromones.stream().filter(p -> p.getLocation().getDistance(ant.getLocation()) == 0).toArray().length > 0){
             if(random.nextInt(3) != 2) {
                 closePheromones.removeIf(p -> p.getLocation().getDistance(ant.getLocation()) != 0);
             }
         }
         if(closePheromones.isEmpty()){
-            ant.getMemory()[0] = memory.SCOUTING.ordinal();
+            ant.moveInDirection(ant.getLastMove());
+            moveInRandomDirection(ant);
             return;
         }
 
         closePheromones.sort(Comparator.comparingInt(p -> p.getLocation().getDistance(ant.getAntHillLocation())));
         Pheromone farthestPheromone = closePheromones.getLast();
         if(farthestPheromone.getLocation().getDistance(ant.getAntHillLocation()) <= ant.getLocation().getDistance(ant.getAntHillLocation())){
-            ant.getMemory()[1] = random.nextInt(Direction.values().length);
+            ant.getMemory()[1] = ant.getLastMove().ordinal();
             ant.getMemory()[0] = memory.SCOUTING.ordinal();
             return;
         }
 
-        if(ant.getMemory()[5] != -1){
-            if(ant.getSurroundings(Surrounding.values()[ant.getMemory()[5]]).stream().filter(gameElement -> gameElement instanceof Pheromone).toArray().length != 0){
-                ant.moveInDirection(Direction.values()[ant.getMemory()[5]]);
-            }
+        if(ant.getSurroundings(Surrounding.values()[ant.getLastMove().ordinal()]).stream().filter(gameElement -> gameElement instanceof Pheromone).toArray().length != 0){
+            ant.moveInDirection(ant.getLastMove());
         }
+        ant.moveToward(farthestPheromone.getLocation());
+        moveInRandomDirection(ant);
 
-        try {
-            ant.getMemory()[5] = ant.moveToward(farthestPheromone.getLocation()).ordinal();
-        }catch (NullPointerException e){
-            ant.getMemory()[5] = -1;
-            ant.moveToward(farthestPheromone.getLocation());
-        }finally {
-            moveInRandomDirection(ant);
-        }
     }
 }
 
