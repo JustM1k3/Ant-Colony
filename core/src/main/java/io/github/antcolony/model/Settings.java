@@ -14,7 +14,7 @@ public class Settings {
     public static Difficulty difficulty;
     private static Speed currentSpeed = Speed.NORMAL;
 
-    private static float gameSpeed = 0.1f;
+    private static float gameSpeed = 0.05f;
     private static boolean showPheromones;
 
 
@@ -63,13 +63,13 @@ public class Settings {
     public static void setGameSpeed(Speed speed){
         switch (speed){
             case FAST:
-                gameSpeed = 0.05f;
+                gameSpeed = 0.005f;
                 break;
             case SLOW:
-                gameSpeed = 0.25f;
+                gameSpeed = 0.1f;
                 break;
             default:
-                gameSpeed = 0.1f;
+                gameSpeed = 0.05f;
                 break;
         }
          currentSpeed = speed;
