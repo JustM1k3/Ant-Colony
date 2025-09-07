@@ -5,7 +5,7 @@ import io.github.antcolony.model.Settings;
 import io.github.antcolony.model.Statistics;
 
 public class GameController {
-    private static final int MAX_ROUND_COUNT = 50;
+    private static final int MAX_ROUND_COUNT = 5000;
     private final Map map;
     private boolean gameOver = false;
     private int currentRound = 0;
