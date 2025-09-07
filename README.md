@@ -173,7 +173,7 @@ antHill.getColonyID()
 pheromone.getColonyID()
 ```
 
-- Des Weiteren durch die Enums Surrounding und Direction in der Implementierung der Software-Agenten verwendet werden
+- Des Weiteren dürfen die Enums `Surrounding` und `Direction` in der Implementierung der Software-Agenten verwendet werden
 
 ## Built With
 Dieses Projekt wurde mit den folgenden Frameworks und Tools entwickelt:
