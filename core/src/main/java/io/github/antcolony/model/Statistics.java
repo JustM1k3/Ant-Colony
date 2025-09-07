@@ -1,7 +1,5 @@
 package io.github.antcolony.model;
 
-import io.github.antcolony.model.Settings;
-
 public class Statistics {
     private final int colonyID;
     private int totalFoodCollected;
@@ -37,6 +35,10 @@ public class Statistics {
     public int getTotalFoodCollected() {
         return totalFoodCollected;
     }
+
+    public int getTotalAntAmount(){return totalAntAmount;}
+
+    public int getTotalAntsHatched(){return totalAntsHatched;}
 
     public int getRemainingAnts() {
         return remainingAnts;

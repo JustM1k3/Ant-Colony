@@ -22,8 +22,8 @@ public class GameOverView implements Screen {
 
     // Labels as members so font size can be adjusted dynamically
     private Label winnerLabel;
-    private Label colonyALabel, roundsALabel, foodALabel, antsALabel;
-    private Label colonyBLabel, roundsBLabel, foodBLabel, antsBLabel;
+    private Label colonyALabel, roundsALabel, foodALabel, antsALabel, totalAntsALabel, totalAntsHatchedALabel ;
+    private Label colonyBLabel, roundsBLabel, foodBLabel, antsBLabel, totalAntsBLabel,totalAntsHatchedBLabel;
     private TextButton backButton;
 
     public GameOverView(GameScreen screen, String winnerName,
@@ -64,11 +64,16 @@ public class GameOverView implements Screen {
         roundsALabel = new Label("Rounds survived: " + statsA.getRoundsSurvived(), labelStyle); roundsALabel.setFontScale(fontScale);
         foodALabel = new Label("Food collected: " + statsA.getTotalFoodCollected(), labelStyle); foodALabel.setFontScale(fontScale);
         antsALabel = new Label("Ants remaining: " + statsA.getRemainingAnts(), labelStyle); antsALabel.setFontScale(fontScale);
+        totalAntsALabel = new Label("Ant population: " + statsA.getTotalAntAmount(), labelStyle); totalAntsALabel.setFontScale(fontScale);
+        totalAntsHatchedALabel = new Label("Ants born: " + statsA.getTotalAntsHatched(), labelStyle); totalAntsALabel.setFontScale(fontScale);
+
 
         colonyATable.add(colonyALabel).pad(10 * fontScale).row();
         colonyATable.add(roundsALabel).row();
         colonyATable.add(foodALabel).row();
         colonyATable.add(antsALabel).row();
+        colonyATable.add(totalAntsALabel).row();
+        colonyATable.add(totalAntsHatchedALabel).row();
 
         // Colony B stats
         Table colonyBTable = new Table();
@@ -76,11 +81,15 @@ public class GameOverView implements Screen {
         roundsBLabel = new Label("Rounds survived: " + statsB.getRoundsSurvived(), labelStyle); roundsBLabel.setFontScale(fontScale);
         foodBLabel = new Label("Food collected: " + statsB.getTotalFoodCollected(), labelStyle); foodBLabel.setFontScale(fontScale);
         antsBLabel = new Label("Ants remaining: " + statsB.getRemainingAnts(), labelStyle); antsBLabel.setFontScale(fontScale);
+        totalAntsBLabel = new Label("Ant population: " + statsB.getTotalAntAmount(), labelStyle); totalAntsBLabel.setFontScale(fontScale);
+        totalAntsHatchedBLabel = new Label("Ants born: " + statsB.getTotalAntsHatched(), labelStyle); totalAntsBLabel.setFontScale(fontScale);
 
         colonyBTable.add(colonyBLabel).pad(10 * fontScale).row();
         colonyBTable.add(roundsBLabel).row();
         colonyBTable.add(foodBLabel).row();
         colonyBTable.add(antsBLabel).row();
+        colonyBTable.add(totalAntsBLabel).row();
+        colonyBTable.add(totalAntsHatchedBLabel).row();
 
         coloniesTable.add(colonyATable).expandX().left().pad(20 * fontScale);
         coloniesTable.add(colonyBTable).expandX().right().pad(20 * fontScale);
@@ -128,11 +137,15 @@ public class GameOverView implements Screen {
         roundsALabel.setFontScale(fontScale);
         foodALabel.setFontScale(fontScale);
         antsALabel.setFontScale(fontScale);
+        totalAntsALabel.setFontScale(fontScale);
+        totalAntsHatchedALabel.setFontScale(fontScale);
 
         colonyBLabel.setFontScale(fontScale);
         roundsBLabel.setFontScale(fontScale);
         foodBLabel.setFontScale(fontScale);
         antsBLabel.setFontScale(fontScale);
+        totalAntsBLabel.setFontScale(fontScale);
+        totalAntsHatchedBLabel.setFontScale(fontScale);
 
         // Button font size remains fixed
         backButton.getLabel().setFontScale(1f);
