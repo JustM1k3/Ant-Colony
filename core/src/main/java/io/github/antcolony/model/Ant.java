@@ -209,7 +209,7 @@ public class Ant extends GameElement{
         }
     }
 
-    public void moveToward(Location destination) {
+    public Direction moveToward(Location destination) {
         Location currentLocation = this.getLocation();
 
         boolean needsXMove = currentLocation.getXCoordinate() != destination.getXCoordinate();
@@ -228,14 +228,19 @@ public class Ant extends GameElement{
         if (needsXMove && needsYMove) {
             if (new Random().nextInt(2) == 0) {
                 moveInDirection(xDirection);
+                return xDirection;
             } else {
                 moveInDirection(yDirection);
+                return yDirection;
             }
         } else if (needsXMove) {
             moveInDirection(xDirection);
+            return xDirection;
         } else if (needsYMove) {
             moveInDirection(yDirection);
+            return yDirection;
         }
+        return null;
     }
 
     public int getAge() {

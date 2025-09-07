@@ -198,6 +198,7 @@ public class SoftwareAgent2 extends Hivemind{
     }
 
     private void followPheromoneBehaviour(Ant ant){
+
         if (doesAntSeeFood(ant)) return;
         LinkedList<Pheromone> closePheromones = new LinkedList<>();
         for(int i = 0; i < ant.getSurroundingPheromones().length; i++){
@@ -207,6 +208,7 @@ public class SoftwareAgent2 extends Hivemind{
                 }
             }
         }
+
         if(closePheromones.stream().filter(p -> p.getLocation().getDistance(ant.getLocation()) == 0).toArray().length > 0){
             if(random.nextInt(3) != 2) {
                 closePheromones.removeIf(p -> p.getLocation().getDistance(ant.getLocation()) != 0);
@@ -224,8 +226,21 @@ public class SoftwareAgent2 extends Hivemind{
             ant.getMemory()[0] = memory.SCOUTING.ordinal();
             return;
         }
-        ant.moveToward(farthestPheromone.getLocation());
-        moveInRandomDirection(ant);
+
+        if(ant.getMemory()[5] != -1){
+            if(ant.getSurroundings(Surrounding.values()[ant.getMemory()[5]]).stream().filter(gameElement -> gameElement instanceof Pheromone).toArray().length != 0){
+                ant.moveInDirection(Direction.values()[ant.getMemory()[5]]);
+            }
+        }
+
+        try {
+            ant.getMemory()[5] = ant.moveToward(farthestPheromone.getLocation()).ordinal();
+        }catch (NullPointerException e){
+            ant.getMemory()[5] = -1;
+            ant.moveToward(farthestPheromone.getLocation());
+        }finally {
+            moveInRandomDirection(ant);
+        }
     }
 }
 
